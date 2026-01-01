@@ -1,0 +1,111 @@
+TD/TP 3 – NO SQL MONGODB – CORRECTION
+================================================================================
+
+1. IMPORTATION DES DONNÉES
+
+Fichier utilisé : restaurants.json
+-> Contient 25 357 documents sur les restaurants de New York.
+
+Importation :
+mongoimport -d NV -c resto --drop --file C:\data\db\restaurants.json
+
+Structure d’un document :
+- _id (ObjectId)
+- address (document imbriqué avec building, street, zipcode, coord -> GeoJSON)
+- borough (quartier)
+- cuisine (type de cuisine)
+- grades (tableau d’objets : date, grade, score)
+- name
+- restaurant_id
+
+================================================================================
+
+2. FILTRAGE ET PROJECTION
+
+1. Restaurants de Manhattan
+db.resto.find({"borough": "Manhattan"}).count() // 10258
+
+2. Cuisine Marocaine à Manhattan
+db.resto.find({"borough": "Manhattan", "cuisine": "Moroccan"}).pretty()
+
+3. Noms uniquement
+db.resto.find({"borough": "Manhattan", "cuisine": "Moroccan"}, {"name": 1})
+
+4. Fruits de mer à Manhattan
+db.resto.find({"borough": "Manhattan", "cuisine": "Seafood"}, {_id: 0, name: 1, cuisine: 1})
+
+5. Critères combinés
+db.resto.find({
+  "borough": "Manhattan",
+  "cuisine": "Italian",
+  "name": /Pizza/,
+  "grades.score": {$lt: 10, $not: {$gt: 10}}
+}, {_id: 0, name: 1, "grades.score": 1})
+
+6. Utilisation de $elemMatch
+Pour vérifier des conditions sur le même élément d’un tableau :
+db.resto.find({
+  "borough": "Manhattan",
+  "grades": {$elemMatch: {"grade": "C", "score": {$lt: 30}}}
+})
+
+7. Premier grade de la liste
+db.resto.find({"grades.0.grade": "C"}, {name: 1, borough: 1, _id: 0})
+
+================================================================================
+
+3. DISTINCT
+
+Quartiers :
+db.resto.distinct("borough")
+// ["Bronx", "Brooklyn", "Manhattan", "Missing", "Queens", "Staten Island"]
+
+Grades :
+db.resto.distinct("grades.grade")
+// ["A", "B", "C", "Not Yet Graded", "P", "Z"]
+
+Types de cuisine :
+db.resto.distinct("cuisine") // Liste de 70+ spécialités
+
+================================================================================
+
+4. AGGREGATION AVEC aggregate()
+
+Opérateurs principaux :
+- $match : filtre
+- $project : projection
+- $sort : tri
+- $group : regroupement + fonctions d’agrégation ($sum, $avg)
+- $unwind : éclate un tableau en plusieurs documents
+
+Exemple équivalent à find :
+db.resto.aggregate([
+  {$match: {"grades.0.grade": "C"}},
+  {$project: {name: 1, borough: 1, _id: 0}}
+])
+
+Utilisation de variables :
+varMatch = {$match: {"grades.0.grade": "C"}};
+varProject = {$project: {name: 1, borough: 1, _id: 0}};
+varTrie = {$sort: {name: 1}};
+db.resto.aggregate([varMatch, varProject, varTrie]);
+
+Regroupement simple :
+varGroupe = {$group: {_id: null, total: {$sum: 1}}};
+db.resto.aggregate([varMatch, varGroupe]); // 220 restaurants
+
+Regroupement par quartier :
+varGroupe3 = {$group: {_id: "$borough", total: {$sum: 1}}};
+db.resto.aggregate([varMatch, varGroupe3]);
+// { "_id": "Brooklyn", "total": 56 }, ...
+
+Regroupement par cuisine :
+varGroupe4 = {$group: {_id: "$cuisine", total: {$sum: 1}}};
+db.resto.aggregate([varGroupe4]);
+
+Calcul de moyenne avec $unwind :
+varUnwind = {$unwind: "$grades"};
+varGroup4 = {$group: {_id: "$borough", moyenne: {$avg: "$grades.score"}}};
+varSort2 = {$sort: {moyenne: -1}};
+db.resto.aggregate([varUnwind, varGroup4, varSort2]);
+// Queens : 11.63, Brooklyn : 11.44, ...

@@ -1,0 +1,65 @@
+CHAPITRE 2 – LE NOSQL AVEC MONGODB : INSTALLATION ET CONFIGURATION
+================================================================================
+
+INTRODUCTION À MONGODB
+
+Définition et Caractéristiques :
+- SGBD NoSQL orienté documents, haute performance, scalable et facile à utiliser.
+- Stocke les données sous forme de documents BSON (similaires au JSON).
+- Scalabilité horizontale native (réplication et sharding).
+- Schemales : pas de schéma prédéfini des données.
+- Écrit en C++, première version sortie en 2009.
+- Dernière version mentionnée : 4.4.2 (novembre 2020).
+- Multiplateforme : Windows, Linux, macOS, OpenBSD.
+
+Principaux avantages :
+- Open Source.
+- Pas de tables, utilisation de collections de documents.
+- Shell JavaScript intégré pour l’administration et l’accès aux données.
+- Supporte l’indexation et de nombreuses opérations (Count, Group by, SUM, etc.).
+- Utilisé par de grandes entreprises : eBay, Adobe, Google, Facebook, Cisco, SAP, Verizon, etc.
+
+================================================================================
+
+INSTALLATION ET CONFIGURATION SOUS WINDOWS
+
+Étapes principales :
+
+1. Téléchargement des composants :
+   - MongoDB Community Server depuis https://www.mongodb.com/try/download/community.
+   - MongoDB Database Tools (utilitaires en ligne de commande) depuis https://www.mongodb.com/try/download/database-tools.
+   - Studio 3T (IDE graphique recommandé) en option.
+
+2. Configuration de l’environnement :
+   - Installer MongoDB.
+   - Créer le répertoire de stockage des données : C:\data\db\.
+   - Ajouter le chemin du dossier bin de MongoDB (ex: C:\Program Files\MongoDB\Server\4.2\bin) à la variable d’environnement PATH.
+
+3. Lancement des services :
+   - Démarrer le serveur (mongod) avec l’option --dbpath pointant vers le répertoire de données.
+     
+     mongod --dbpath C:\data\db\
+     
+   - Démarrer le client (mongo) dans une autre fenêtre de commande pour interagir avec la base.
+
+4. Vérification et création d’une base :
+   - Lancer mongo et taper "show dbs" pour lister les bases existantes.
+   - Créer une base avec "use nom_base".
+   - La base n’est physiquement créée qu’après la première insertion d’un document ou création d’une collection.
+     Exemple :
+     db.articles.insert({titre:"MongoDB Intro", categorie:"base de données", tags:["Base de données","Nosql","BigData"]})
+
+================================================================================
+
+POINTS IMPORTANTS ET LIMITATIONS
+
+- Version 32 bits :
+  - Limite de stockage à 2,5 Go.
+  - Déconseillée en production.
+- Version 64 bits :
+  - Obligatoire pour la production et les gros volumes.
+- Caractéristiques d’une instance MongoDB :
+  - Port par défaut : 27017.
+  - Processus serveur : mongod.
+  - Répertoire de stockage configurable via --dbpath.
+  - Fichiers de log et de configuration (mongod.conf).

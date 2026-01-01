@@ -1,0 +1,68 @@
+CHAPITRE 9 – MONGODB : LA RÉPLICATION
+================================================================================
+
+POURQUOI LA RÉPLICATION ?
+
+Définition :
+- La réplication est le processus de synchronisation des mêmes données sur plusieurs serveurs MongoDB.
+- Elle assure redondance, haute disponibilité et tolérance aux pannes.
+
+Objectifs principaux :
+- Protection des données contre la perte.
+- Haute disponibilité (24h/24, 7j/7).
+- Reprise après sinistre rapide.
+- Maintenance sans interruption (sauvegarde, réindexation, compactage).
+- Scalabilité des lectures (lectures distribuées sur les secondaires).
+
+> Recommandation : La réplication est fortement conseillée pour toute base de données en production.
+
+================================================================================
+
+ARCHITECTURE D’UN REPLICA SET
+Composition :
+- 1 nœud Primaire (Primary) : reçoit toutes les écritures et lectures par défaut.
+- >= 1 nœud Secondaire (Secondary) : reçoit une copie synchrone des données depuis le primaire via l’oplog.
+- 1 nœud Arbitre (Arbiter) (optionnel) : participe uniquement aux votes d’élection, ne stocke pas de données.
+
+Minimum requis : 3 nœuds (1 Primaire + 2 Secondaires) pour garantir une élection en cas de panne.
+
+Fonctionnement :
+- Le primaire écrit toutes les opérations dans son oplog (journal binaire des écritures).
+- Les secondaires répliquent les opérations depuis l’oplog du primaire.
+- Asynchrone par défaut : le primaire n’attend pas l’acquittement des secondaires -> performances optimisées, mais risque de délai de réplication.
+
+================================================================================
+
+ÉLECTION ET BAS CULEMENT AUTOMATIQUE
+- Si le primaire tombe (crash, panne réseau, maintenance), une élection est déclenchée parmi les secondaires.
+- Le secondaire élu devient le nouveau primaire.
+- Les clients sont redirigés automatiquement vers le nouveau primaire -> haute disponibilité transparente.
+
+Rôle de l’arbitre :
+- Utilisé lorsque le nombre de nœuds est pair pour départager les votes.
+- Ne stocke pas de données, nécessite peu de ressources.
+- Ne peut jamais devenir primaire ou secondaire.
+
+================================================================================
+
+L’OPLOG (OPERATIONS LOG)
+- Journal spécial conservé dans une collection locale (local.oplog.rs).
+- Enregistre toutes les opérations d’écriture (insert, update, delete) sous forme idempotente.
+- Les secondaires tirent (pull) les opérations depuis l’oplog du primaire pour se synchroniser.
+- Taille configurable : doit être suffisante pour couvrir le délai de réplication le plus long.
+
+================================================================================
+
+CONFIGURATION AVANCÉE
+- Priorité des membres : influence l’élection (un secondaire peut être favorisé).
+- Membres cachés (hidden) : pour des tâches de reporting ou backup, non éligibles comme primaire.
+- Retardataires (delayed) : secondaire avec un délai de réplication intentionnel (pour restaurer avant une erreur).
+- Lecture sur secondaires : configuration des préférences de lecture (readPreference) pour équilibrer la charge.
+
+================================================================================
+
+AVANTAGES RÉCAPITULATIFS
+- Disponibilité continue : basculement automatique.
+- Durabilité des données : redondance sur plusieurs serveurs.
+- Scalabilité lecture : possibilité de distribuer les lectures sur les secondaires.
+- Flexibilité de maintenance : maintenance sur un secondaire sans interruption de service.

@@ -1,0 +1,102 @@
+DEVOIR SURVEILLÉ 1ER SEMESTRE 2025–2026
+================================================================================
+Base de données NoSQL MongoDB
+
+Documents autorisés
+1 point pour la qualité de rédaction
+
+================================================================================
+
+EXERCICE 1 : 5 POINTS
+
+1. Que signifie la notion de scalabilité horizontale dans MongoDB ?
+2. Expliquez le concept de schéma dynamique (ou "schema-less") dans les bases de données NoSQL.
+   Quels avantages et inconvénients cette flexibilité offre-t-elle aux développeurs ?
+3. Expliquer le rôle de l’option capped = true si elle est activée lors de la création d’une collection ?
+4. À quoi sert la méthode explain dans une requête ?
+5. Quand est-ce que l’indexation d’un champ est utile, et quand est-ce qu’elle ne l’est pas ?
+   Donnez des explications.
+
+================================================================================
+
+EXERCICE 2 : 9 POINTS
+
+Soit une collection "publications" qui contient des documents sous la forme (exemple) :
+
+{
+  "type": "Livre",
+  "title": "Modern Database Systems: The Object Model, Interoperability, and Beyond.",
+  "year": 1995,
+  "stock": 56,
+  "publisher": "ACM Press and Addison-Wesley",
+  "authors": ["Won Kim", "Lee Wan"],
+  "source": "DBLP"
+}
+
+A- Donner les commandes qui permettent de produire :
+
+1. Liste de toutes les publications de type "Livre" ;
+2. Liste des publications avant 2011 ;
+3. Liste des publications de l’auteur "Toru Ishida" ;
+4. Liste des publications dont le titre contient les deux mots : NoSQL, MongoDB ;
+5. Liste des titres et de l’auteur principal des publications dont l’auteur principal est "SteveJobs" ;
+6. Liste de tous les éditeurs (publisher), sans répétition.
+
+B-
+Donnez les commandes qui permettent d’ajouter un champ :
+"category": "Computing Science"
+
+à toutes les publications dont le titre contient le mot "Programming" ou "Reasonning", quel que soit la casse.
+
+C-
+Donner la commande qui permet de supprimer toutes les publications qui sont en rupture de stock ou qui datent d’avant 1950.
+
+================================================================================
+
+EXERCICE 3 : 5 POINTS
+
+Dans cet exercice on se propose de créer une collection représentant des descriptions de films, qui doit être validée par un schéma de validation que vous allez proposer.
+
+Voici un exemple de document correctement accepté en validation dans cette collection :
+
+{
+  "titre": "Taxi driver",
+  "annee": 1976,
+  "genre": "drama",
+  "resume": "Vétéran de la Guerre du Vietnam, Travis Bickle est chauffeur de taxi dans la ville de New York. La violence quotidienne l'affecte peu à peu.",
+  "pays": "USA",
+  "realisateur": {
+    "nom": "Scorcese",
+    "prenom": "Martin",
+    "date_naissance": "1962"
+  },
+  "acteurs": [
+    {
+      "nom": "Jodie",
+      "prenom": "Foster",
+      "role": "Iris"
+    },
+    {
+      "nom": "Robert",
+      "prenom": "De Niro",
+      "date_naissance": "1943",
+      "role": "Travis Bickle"
+    }
+  ]
+}
+
+Les conditions d’insertion sont les suivantes :
+
+* Un film doit être défini obligatoirement par : titre, annee, pays, realisateur et acteurs
+* Les pays exclusifs sont : "USA", "FR", "IT"
+* Le genre de film, lorsqu’il est défini, doit correspondre à l’un de ces genres :
+  "Drame", "Comédie", "Action", "Guerre", "Science-Fiction"
+* Le nombre d’acteurs du film doit être entre 2 et 6
+* Les champs obligatoires dans la définition des acteurs : nom, prenom, role
+* À vous de préciser les types de données en tenant compte de l’exemple donné
+
+Questions :
+
+1. Expliquer l’utilité de la validation de données dans le contexte des bases de données NoSQL
+2. Donner le schéma de validation (jsonSchema) qui tient compte de ces contraintes
+3. Donner la commande de création d’une collection qui utilise ce schéma de validation

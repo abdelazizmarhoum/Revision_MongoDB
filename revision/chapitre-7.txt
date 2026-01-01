@@ -1,0 +1,75 @@
+CHAPITRE 7 – MONGODB : LA CRÉATION D’INDEX
+================================================================================
+
+POURQUOI INDEXER ?
+
+Définition :
+- Un index est une structure de données qui accélère la recherche en évitant le scan complet (parcours de tous les documents).
+- Sans index, MongoDB doit lire tous les documents de la collection -> lent et coûteux en ressources.
+- L’index stocke une copie triée des valeurs d’un ou plusieurs champs, permettant une localisation rapide.
+
+Avantages :
+- Accélère les requêtes de recherche (find, sort, match).
+- Améliore les performances des lectures.
+
+Inconvénients :
+- Ralentit les écritures (insertion, mise à jour, suppression) car l’index doit aussi être mis à jour.
+- Augmente l’espace de stockage (volume additionnel non négligeable).
+
+================================================================================
+
+CRÉATION D’INDEX : createIndex()
+
+Syntaxe de base :
+db.ma_collection.createIndex({ <champ>: <ordre> })
+
+- <champ> : nom du champ à indexer.
+- <ordre> : 1 pour croissant, -1 pour décroissant.
+
+Exemples :
+Index simple sur un champ :
+db.ma_collection.createIndex({ "nom": 1 })
+
+Index composé sur plusieurs champs :
+db.ma_collection.createIndex({ "nom": 1, "age": -1 })
+
+================================================================================
+
+OGPTIONS DE createIndex()
+
+Option             | Type    | Description
+-------------------|---------|-------------
+background         | Boolean | Crée l’index en arrière-plan (true) sans bloquer les autres opérations. Défaut : false.
+unique             | Boolean | Index unique : interdit les doublons sur le(s) champ(s) indexé(s). Défaut : false.
+name               | String  | Nom personnalisé de l’index. Sinon, MongoDB génère un nom automatique.
+sparse             | Boolean | Index creux : n’indexe que les documents où le champ existe. Économise de l’espace. Défaut : false.
+expireAfterSeconds | Integer | TTL (Time To Live) : supprime automatiquement les documents après un délai (en secondes).
+weights            | Document| Pour les index de texte : pondération relative des champs (1–99 999).
+default_language   | String  | Langue par défaut pour l’index de texte (stop words, tokenizer). Défaut : "english".
+language_override  | String  | Champ du document qui contient la langue (pour index de texte). Défaut : "language".
+
+Exemple avec options :
+db.ma_collection.createIndex(
+  { "email": 1 },
+  { unique: true, background: true, name: "idx_email_unique" }
+)
+
+================================================================================
+
+CONSULTER LES INDEX EXISTANTS
+db.ma_collection.getIndexes()
+
+- Retourne un tableau décrivant tous les index de la collection, y compris l’index par défaut _id.
+
+================================================================================
+
+SUPPRIMER UN INDEX
+
+Supprimer un index spécifique :
+db.ma_collection.dropIndex({ "nom": 1 })
+
+ou par son nom :
+db.ma_collection.dropIndex("idx_email_unique")
+
+Supprimer plusieurs index (sauf _id) :
+db.ma_collection.dropIndexes()

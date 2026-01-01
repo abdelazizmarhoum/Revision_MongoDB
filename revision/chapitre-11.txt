@@ -1,0 +1,79 @@
+CHAPITRE 11 – MONGODB : LES JOINTURES AVEC $lookup
+================================================================================
+
+INTRODUCTION : POURQUOI DES JOINTURES DANS MONGODB ?
+- MongoDB est une base orientée document, conçue pour stocker des données dénormalisées (répétition des données si nécessaire).
+- Dans l’idéal, aucune relation entre collections n’est requise.
+- Cependant, certains cas d’usage nécessitent des jointures relationnelles.
+- Depuis MongoDB 3.2, l’opérateur $lookup permet d’effectuer une jointure de type LEFT OUTER JOIN entre collections.
+- $lookup s’intègre dans le pipeline d’agrégation, à une étape (stage) spécifique.
+
+================================================================================
+
+PRINCIPE DE $lookup
+- Équivalent à un LEFT OUTER JOIN en SQL.
+- Ne fonctionne que sur des collections non partitionnées (non shardées) situées dans la même base de données.
+- Ajoute un tableau aux documents de la collection source, contenant les documents correspondants de la collection cible.
+
+================================================================================
+
+SYNTAXE DE $lookup
+
+{
+  $lookup: {
+    from: "<collection_cible>",
+    localField: "<champ_source>",
+    foreignField: "<champ_cible>",
+    as: "<nom_tableau_resultat>"
+  }
+}
+
+Paramètres :
+- from : Collection à joindre (cible).
+- localField : Champ dans la collection source pour la correspondance.
+- foreignField : Champ dans la collection cible pour la correspondance.
+- as : Nom du tableau qui sera ajouté aux documents source, contenant les résultats de la jointure.
+
+================================================================================
+
+EXEMPLE COMPLET
+
+Collections :
+- collection1 : contient un champ titre.
+- collection2 : contient un champ title_livre.
+
+Requête :
+db.collection1.aggregate([
+  {
+    $lookup: {
+      from: "collection2",
+      localField: "titre",
+      foreignField: "title_livre",
+      as: "joined"
+    }
+  },
+  {
+    $out: "resultat_Jointure"
+  }
+])
+
+Explication :
+- Pour chaque document de collection1, recherche dans collection2 les documents où title_livre = titre.
+- Ajoute un champ joined (tableau) contenant les documents correspondants de collection2.
+- Le résultat est sauvegardé dans une nouvelle collection resultat_Jointure via $out.
+
+================================================================================
+
+CARACTÉRISTIQUES DE $lookup
+1. Supporte les sous-requêtes non corrélées et les correspondances par égalité.
+2. Traitement côté serveur -> plus rapide que plusieurs requêtes client + traitement manuel.
+3. Scan complet de la collection cible par défaut -> l’indexation est cruciale pour les grandes collections.
+4. L’ordre des étapes dans le pipeline d’agrégation est important (exécution séquentielle).
+
+================================================================================
+
+CONTRAINTES D’UTILISATION
+1. Les deux collections doivent être dans la même base de données.
+2. La collection cible (from) ne doit pas être partitionnée (shardée) (dans ce chapitre).
+3. $lookup ne peut pas joindre des collections de bases différentes.
+4. Les jointures complexes (multi-tables, jointures imbriquées) nécessitent plusieurs étapes $lookup et $unwind.

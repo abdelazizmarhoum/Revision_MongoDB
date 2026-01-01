@@ -1,0 +1,162 @@
+EXPRESSIONS RÉGULIÈRES PRATIQUES DANS MONGODB
+================================================================================
+
+VALIDATION D'EMAIL
+
+// Format standard : nom@domaine.ext
+{ email: { $regex: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/ } }
+
+// Exemple d'utilisation
+db.users.find({ email: /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i })
+
+================================================================================
+
+NUMÉROS DE TÉLÉPHONE (FRANÇAIS)
+
+// Format français : 06 12 34 56 78 ou 0612345678 ou +33612345678
+{ phone: { $regex: /^(?:(?:\+|00)33|0)[1-9](\d{2}){4}$/ } }
+
+// Plus flexible (accepte espaces, points, tirets)
+{ phone: { $regex: /^[0-9\s\.\-+()]{10,15}$/ } }
+
+================================================================================
+
+CODE POSTAL FRANÇAIS
+
+// 5 chiffres (ex: 75001)
+{ zipCode: { $regex: /^\d{5}$/ } }
+
+================================================================================
+
+URL VALIDATION
+
+{ url: { $regex: /^(https?:\/\/)?([\da-z\.-]+)\.([a-z\.]{2,6})([\/\w \.-]*)*\/?$/i } }
+
+================================================================================
+
+DATE (JJ/MM/AAAA)
+
+// Format français : 31/12/2023
+{ date: { $regex: /^(0[1-9]|[12][0-9]|3[01])\/(0[1-9]|1[0-2])\/\d{4}$/ } }
+
+================================================================================
+
+NOMBRE DÉCIMAL
+
+// Accepte 10, 10.5, -10.5, .5
+{ price: { $regex: /^-?\d*\.?\d+$/ } }
+
+================================================================================
+
+NOM D'UTILISATEUR
+
+// 3-20 caractères, lettres, chiffres, underscores
+{ username: { $regex: /^[a-zA-Z0-9_]{3,20}$/ } }
+
+================================================================================
+
+MOT DE PASSE FORT
+
+// Au moins 8 caractères, 1 majuscule, 1 minuscule, 1 chiffre
+db.users.insert({
+  password: "MonMot2Passe",
+  // Validation côté application recommandée pour les mots de passe
+})
+
+================================================================================
+
+NUMÉRO DE CARTE BANCAIRE
+
+// 16 chiffres, peut-être séparés par des espaces
+{ cardNumber: { $regex: /^(\d{4}[- ]?){3}\d{4}$/ } }
+
+================================================================================
+
+EXTRAIRE LES EMAILS D'UN TEXTE
+
+// Recherche tous les emails dans un champ texte
+db.emails.find({ 
+  body: { $regex: /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g } 
+})
+
+================================================================================
+
+RECHERCHE AVANCÉE AVEC OPTIONS
+
+// 1. Email (insensible à la casse)
+db.users.find({ 
+  email: { $regex: /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i } 
+})
+
+// 2. Téléphone avec espaces optionnels
+db.contacts.find({ 
+  phone: { $regex: /^0[1-9]([ .-]?\d{2}){4}$/ } 
+})
+
+// 3. URL avec validation stricte
+db.links.find({ 
+  url: { $regex: /^https?:\/\/(www\.)?[-a-zA-Z0-9@:%._\+~#=]{1,256}\.[a-zA-Z0-9()]{1,6}\b([-a-zA-Z0-9()@:%_\+.~#?&//=]*)$/i } 
+})
+
+================================================================================
+
+VALIDATION DANS UN SCHÉMA JSON
+
+db.createCollection("users", {
+  validator: {
+    $jsonSchema: {
+      bsonType: "object",
+      required: ["email", "phone"],
+      properties: {
+        email: {
+          bsonType: "string",
+          pattern: "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$"
+        },
+        phone: {
+          bsonType: "string",
+          pattern: "^[0-9\\s\\.\\-+()]{10,15}$"
+        },
+        zipCode: {
+          bsonType: "string",
+          pattern: "^\\d{5}$"
+        }
+      }
+    }
+  }
+})
+
+================================================================================
+
+ASTUCES DE PERFORMANCE
+
+// MAUVAIS - Lent (pas d'ancrage en début)
+db.col.find({ text: { $regex: /email@domain\.com/ } })
+
+// BON - Plus rapide avec ^
+db.col.find({ email: { $regex: /^email@domain\.com/ } })
+
+// MEILLEUR - Utiliser un index si possible
+db.col.createIndex({ email: 1 })
+db.col.find({ email: { $regex: /^specific/ } }) // Utilise l'index
+
+================================================================================
+
+RÉCAPITULATIF DES PATRONS COURANTS
+
+Cas d'usage       | Regex                                               | Exemple valide
+------------------|-----------------------------------------------------|---------------
+Email             | ^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$    | test@domaine.com
+Téléphone FR      | ^(?:(?:\+|00)33\|0)[1-9](\d{2}){4}$                 | 0612345678
+Code postal       | ^\d{5}$                                             | 75001
+Date (JJ/MM/AAAA) | ^(0[1-9]\|[12][0-9]\|3[01])/(0[1-9]\|1[0-2])/\d{4}$  | 31/12/2023
+URL               | ^https?://[^\s/$.?#].[^\s]*$                        | https://example.com
+Nom utilisateur   | ^[a-zA-Z0-9_]{3,20}$                                | john_doe123
+
+================================================================================
+
+À RETENIR
+1. ^ = début, $ = fin -> toujours les inclure pour validation complète
+2. i option = insensible à la casse
+3. \ échappe les caractères spéciaux
+4. Préférer validation côté schéma ($jsonSchema) pour la cohérence
+5. Pour les recherches, limiter l'utilisation de .* au début

@@ -1,0 +1,189 @@
+COMMANDES ESSENTIELLES MONGODB
+================================================================================
+
+BASES DE DONNÉES ET COLLECTIONS
+
+Afficher toutes les bases :
+show dbs
+
+Utiliser ou créer une base :
+use nom_ma_base
+
+Afficher la base actuelle :
+db
+
+Supprimer la base actuelle :
+db.dropDatabase()
+
+Afficher les collections :
+show collections
+
+Créer une collection :
+db.createCollection("ma_collection")
+
+Supprimer une collection :
+db.ma_collection.drop()
+
+================================================================================
+
+CRÉATION (INSERTION)
+
+Insérer un document :
+db.ma_collection.insertOne({ nom: "Dupont", age: 30 })
+
+Insérer plusieurs documents :
+db.ma_collection.insertMany([
+  { nom: "Alice", age: 25 },
+  { nom: "Bob", age: 35 }
+])
+
+================================================================================
+
+LECTURE (RECHERCHE)
+
+Trouver tous les documents :
+db.ma_collection.find()
+db.ma_collection.find().pretty() // Formatage lisible
+
+Trouver avec un filtre :
+db.ma_collection.find({ nom: "Alice" })
+
+Projection (choisir les champs à afficher) :
+db.ma_collection.find({}, { nom: 1, _id: 0 }) // 1 = afficher, 0 = masquer
+
+Trouver un seul document :
+db.ma_collection.findOne({ age: { $gt: 20 } })
+
+================================================================================
+
+MODIFICATION (MISE À JOUR)
+
+Mettre à jour un seul document :
+db.ma_collection.updateOne(
+  { nom: "Alice" },
+  { $set: { age: 26 } }
+)
+
+Mettre à jour plusieurs documents :
+db.ma_collection.updateMany(
+  { age: { $lt: 30 } },
+  { $set: { status: "jeune" } }
+)
+
+Incrémenter une valeur (Ex : +1) :
+db.ma_collection.updateOne({ nom: "Alice" }, { $inc: { age: 1 } })
+
+Remplacer un document complet :
+db.ma_collection.replaceOne(
+  { nom: "Bob" },
+  { nom: "Robert", age: 40 }
+)
+
+================================================================================
+
+SUPPRESSION
+
+Supprimer un seul document :
+db.ma_collection.deleteOne({ nom: "Alice" })
+
+Supprimer plusieurs documents :
+db.ma_collection.deleteMany({ status: "jeune" })
+
+Supprimer TOUS les documents d'une collection :
+db.ma_collection.deleteMany({})
+
+================================================================================
+
+OPÉRATEURS DE COMPARAISON
+
+Opérateur | Signification
+----------|--------------
+$eq       | Égal à
+$ne       | Différent de
+$gt       | Strictement supérieur
+$gte      | Supérieur ou égal
+$lt       | Strictement inférieur
+$lte      | Inférieur ou égal
+$in       | Présent dans un tableau
+$nin      | Absent d'un tableau
+
+Exemple : db.ma_collection.find({ age: { $gte: 18, $lte: 65 } })
+
+================================================================================
+
+OPÉRATEURS LOGIQUES
+
+Opérateur | Signification
+----------|--------------
+$and      | ET logique
+$or       | OU logique
+$not      | Inverse la condition du dessous
+$nor      | Jointure de conditions qui ne doivent PAS être vraies
+
+Exemple $or :
+db.ma_collection.find({ $or: [{ nom: "Alice" }, { age: 30 }] })
+
+================================================================================
+
+OPÉRATEURS D'ÉLÉMENT ET TABLEAUX
+
+Vérifier si un champ existe :
+db.ma_collection.find({ telephone: { $exists: true } })
+
+Filtrer par type BSON :
+db.ma_collection.find({ code: { $type: "string" } })
+
+Ajouter un élément à un tableau :
+db.ma_collection.updateOne({ _id: 1 }, { $push: { tags: "MongoDB" } })
+
+Ajouter sans doublon :
+db.ma_collection.updateOne({ _id: 1 }, { $addToSet: { tags: "JS" } })
+
+Retirer un élément spécifique :
+db.ma_collection.updateOne({ _id: 1 }, { $pull: { tags: "JS" } })
+
+================================================================================
+
+MODIFICATEURS DE REQUÊTE
+
+Limiter le nombre de résultats :
+db.ma_collection.find().limit(5)
+
+Passer (ignorer) les premiers documents :
+db.ma_collection.find().skip(10)
+
+Trier les résultats :
+db.ma_collection.find().sort({ age: 1 })  // 1 = Croissant, -1 = Décroissant
+
+Compter les documents :
+db.ma_collection.countDocuments({ age: { $gt: 20 } })
+
+================================================================================
+
+AGRÉGATION (PIPELINE)
+
+db.collection.aggregate([
+  { $match: { code: "NAT123" } },            // Filtrer
+  { $group: { _id: "$ville", total: { $sum: "$pop" } } }, // Grouper
+  { $sort: { total: -1 } },                  // Trier
+  { $limit: 10 }                             // Limiter
+])
+
+================================================================================
+
+INDEXATION ET UTILITAIRES
+
+Créer un index :
+db.ma_collection.createIndex({ nom: 1 })
+
+Lister les index :
+db.ma_collection.getIndexes()
+
+Analyser une requête (Performance) :
+db.ma_collection.find({ age: 10 }).explain("executionStats")
+
+Importation (Console Windows/Linux) :
+mongoimport --db mabase --collection macoll --file fichier.json
+
+Exportation (Console Windows/Linux) :
+mongoexport --db mabase --collection macoll --out fichier.json

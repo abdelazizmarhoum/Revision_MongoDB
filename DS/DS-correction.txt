@@ -1,0 +1,109 @@
+CORRECTION DU DEVOIR SURVEILLÉ – MONGODB
+================================================================================
+
+EXERCICE 1 : QUESTIONS DE COURS (5 POINTS)
+
+1. Scalabilité horizontale :
+C'est la capacité de MongoDB à gérer l'augmentation de la charge en répartissant les données et les traitements sur plusieurs serveurs (via la réplication et le sharding), plutôt qu'en augmentant la puissance d'un seul serveur.
+
+2. Schéma dynamique (Schema-less) :
+Cela signifie que MongoDB n'impose pas de structure fixe avant l'insertion des données. Chaque document d'une même collection peut avoir des champs différents.
+- Avantages : Grande flexibilité pour l'évolution de l'application, facilité de mise en œuvre.
+- Inconvénients : L'intégrité des données n'est pas garantie nativement au niveau de la structure (nécessite une validation applicative ou via jsonSchema).
+
+3. Option capped = true :
+Elle crée une collection à taille fixe. Lorsque la limite d'espace est atteinte, les documents les plus anciens sont automatiquement écrasés par les nouveaux (principe du premier entré, premier sorti).
+
+4. Méthode explain :
+Elle sert à analyser le plan d'exécution d'une requête. Elle permet de voir si la requête utilise un index (IXSCAN) ou si elle parcourt toute la collection (COLLSCAN), et d'obtenir des statistiques comme le temps d'exécution (executionTimeMillis).
+
+5. Utilité de l'indexation :
+- Utile : Pour les champs souvent utilisés dans les recherches (find), les tris (sort) ou les filtres d'agrégation ($match) afin d'accélérer les lectures.
+- Pas utile : Sur les petites collections (le scan est déjà rapide) ou pour les collections avec énormément d'écritures, car chaque index ralentit les opérations d'insertion/mise à jour et consomme de l'espace disque.
+
+================================================================================
+
+EXERCICE 2 : REQUÊTES (9 POINTS)
+
+Partie A (Recherche) :
+
+1. Publications de type "Livre" :
+db.publications.find({ type: "Livre" })
+
+2. Publications avant 2011 :
+db.publications.find({ year: { $lt: 2011 } })
+
+3. Publications de l’auteur "Toru Ishida" :
+db.publications.find({ authors: "Toru Ishida" })
+
+4. Titre contient "NoSQL" et "MongoDB" :
+db.publications.find({ $and: [ { title: /NoSQL/i }, { title: /MongoDB/i } ] })
+
+5. Titres et auteur principal ( SteveJobs ) :
+db.publications.find({ "authors.0": "SteveJobs" }, { _id: 0, title: 1, "authors.0": 1 })
+
+6. Éditeurs (publisher) sans répétition :
+db.publications.distinct("publisher")
+
+Partie B (Mise à jour) :
+
+db.publications.updateMany(
+  { title: { $regex: /Programming|Reasonning/i } },
+  { $set: { category: "Computing Science" } }
+)
+
+Partie C (Suppression) :
+
+db.publications.deleteMany({
+  $or: [ { stock: 0 }, { year: { $lt: 1950 } } ]
+})
+
+================================================================================
+
+EXERCICE 3 : VALIDATION DE SCHÉMA (5 POINTS)
+
+1. Utilité de la validation :
+Elle permet d'imposer des règles de structure et de types directement au niveau de la base de données (côté serveur), garantissant l'intégrité et la cohérence des données malgré la nature "schemaless" de MongoDB.
+
+2. Schéma de validation (jsonSchema) :
+
+var schemaFilm = {
+  bsonType: "object",
+  required: ["titre", "annee", "pays", "realisateur", "acteurs"],
+  properties: {
+    titre: { bsonType: "string" },
+    annee: { bsonType: "int" },
+    genre: { enum: ["Drame", "Comédie", "Action", "Guerre", "Science-Fiction"] },
+    pays: { enum: ["USA", "FR", "IT"] },
+    realisateur: {
+      bsonType: "object",
+      required: ["nom", "prenom"], // "role" n'est pas dans le realisateur selon l'exemple
+      properties: {
+        nom: { bsonType: "string" },
+        prenom: { bsonType: "string" },
+        date_naissance: { bsonType: "string" }
+      }
+    },
+    acteurs: {
+      bsonType: "array",
+      minItems: 2,
+      maxItems: 6,
+      items: {
+        bsonType: "object",
+        required: ["nom", "prenom", "role"],
+        properties: {
+          nom: { bsonType: "string" },
+          prenom: { bsonType: "string" },
+          role: { bsonType: "string" },
+          date_naissance: { bsonType: "string" }
+        }
+      }
+    }
+  }
+}
+
+3. Commande de création :
+
+db.createCollection("films", {
+  validator: { $jsonSchema: schemaFilm }
+})

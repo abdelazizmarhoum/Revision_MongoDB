@@ -1,0 +1,130 @@
+CHAPITRE 4 – MONGODB : LES COMMANDES DE BASE (PARTIE 2) – OPÉRATEURS AVANCÉS
+================================================================================
+
+OPÉRATEURS DE COMPARAISON
+
+Opérateur | Description                               | Exemple
+----------|-------------------------------------------|---------
+$eq       | Égalité                                   | { "state": { "$eq": "NY" } }
+$gt       | Strictement supérieur                     | { "pop": { "$gt": 50000 } }
+$gte      | Supérieur ou égal                         | { "pop": { "$gte": 100000 } }
+$in       | Correspond à un élément d’une liste       | { "state": { "$in": ["WA", "NY", "LA"] } }
+$nin      | Ne correspond à aucun élément d’une liste | { "state": { "$nin": ["WA", "NY", "LA"] } }
+$lt       | Strictement inférieur                     | { "pop": { "$lt": 1000 } }
+$lte      | Inférieur ou égal                         | { "pop": { "$lte": 5000 } }
+$ne       | N’est pas égal                            | { "state": { "$ne": "CA" } }
+
+Exemple avec $in et $nin (base zips) :
+
+var filtre = {"state": {$in : ["WA", "NY", "LA"]}};
+db.zips.find(filtre).count(); // 2543
+
+var filtreNon = {"state": {$nin : ["WA", "NY", "LA"]}};
+db.zips.find(filtreNon).count(); // 26810
+
+================================================================================
+
+EXPRESSIONS RÉGULIÈRES ($regex)
+Permet de rechercher des motifs textuels.
+
+Syntaxes équivalentes :
+{ "city": { $regex: /LEM/ } }
+{ "city": { $regex: 'LEM', $options: 'i' } }
+{ "city": /LEM/i }
+
+Options de $regex :
+- i : insensibilité à la casse.
+- m : ancrage (^, $) par ligne (multiligne).
+- x : ignore les espaces dans le motif.
+- s : ignore espaces et commentaires (#).
+
+Exemples :
+
+// Contient "LEM"
+var req = {"city": /LEM/};
+db.zips.find(req);
+
+// Contient "ville", insensible à la casse
+var req = {"city": {$regex: /ville/, $options: 'i'}};
+db.zips.find(req, {"city": 1});
+
+// Commence par "ville"
+var req = {"city": {$regex: /^ville/, $options: 'i'}};
+
+// Fini par "ville"
+var req = {"city": {$regex: /ville$/, $options: 'i'}};
+
+// Contient "new" et "y" (avec .* pour n'importe quel caractère)
+var req = {"city": {$regex: /new.*y.*/, $options: 'i'}};
+
+================================================================================
+
+OPÉRATEURS LOGIQUES
+
+Opérateur | Description | Exemple
+----------|-------------|---------
+$and      | ET logique   | {$and: [{qty: {$gte: 16}}, {qty: {$lte: 21}}]}
+$or       | OU logique   | {$or: [{"item.name": /ab/}, {"qty": 20}]}
+$not      | Inversion de condition | {"item.code": {$not: {$eq: "123"}}}
+$nor      | NI l’une NI l’autre (inverse + ET) | {$nor: [{"item.code": "123"}, {qty: {$lt: 16}}]}
+
+Exemples avec la collection inventory :
+
+// $not
+db.inventory.find({"item.code": {$not: {$eq: "123"}}});
+
+// $and
+db.inventory.find({$and: [{qty: {$gte: 16}}, {qty: {$lte: 21}}]});
+
+// $or
+db.inventory.find({$or: [{"item.name": /ab/}, {qty: 20}]});
+
+// $nor (exclut les docs avec code="123" OU qty < 16)
+db.inventory.find({$nor: [{"item.code": "123"}, {qty: {$lt: 16}}]});
+
+Remarque : $nor inclut aussi les documents où le champ testé est manquant.
+
+================================================================================
+
+OPÉRATEURS D’ÉLÉMENT
+
+$exists
+Filtre selon la présence ou l’absence d’un champ.
+
+// Documents où item.name existe
+db.inventory.find({"item.name": {$exists: true}});
+
+// Combinaison avec $nor pour exclure champs manquants
+db.inventory.find({$nor: [{"item.code": "123"}, {qty: {$lt: 16}}, {qty: {$exists: false}}]});
+
+$type
+Filtre selon le type BSON d’un champ.
+
+Types BSON couramment utilisés :
+Type            | Numéro | Alias
+----------------|--------|-------
+Double          | 1      | "double"
+String          | 2      | "string"
+Object          | 3      | "object"
+Array           | 4      | "array"
+Boolean         | 8      | "bool"
+Date            | 9      | "date"
+Null            | 10     | "null"
+32-bit integer  | 16     | "int"
+64-bit integer  | 18     | "long"
+
+Exemple avec la collection contactAdresse :
+db.contactAdresse.find({zipCode: {$type: "string"}}); // zipCode est une chaîne
+db.contactAdresse.find({zipCode: {$type: "array"}});  // zipCode est un tableau
+db.contactAdresse.find({zipCode: {$type: 16}});       // zipCode est un entier 32-bit (alias "int")
+db.contactAdresse.find({zipCode: {$type: "long"}});   // zipCode est un entier 64-bit
+
+================================================================================
+
+POINTS FORTS DU RÉSUMÉ
+
+- Organisation par famille d’opérateurs (comparaison, logique, élément, regex).
+- Syntaxe précise avec exemples concrets issus du PDF.
+- Tableaux récapitulatifs pour les opérateurs et types BSON.
+- Intègre les remarques importantes (comportement de $nor avec champs manquants, combinaison $exists).
+- Mentionne les options des expressions régulières (i, m, x, s).

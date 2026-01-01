@@ -1,0 +1,84 @@
+CHAPITRE 8 – MONGODB : IMPORT/EXPORT & SAUVEGARDE/RESTAURATION
+================================================================================
+
+IMPORTATION & EXPORTATION DE DONNÉES
+
+Export (mongoexport)
+- Exporte les données d’une collection vers un fichier JSON ou CSV.
+- Syntaxe de base :
+  mongoexport --db <nom_bd> --collection <coll> --out <fichier_sortie>
+
+Exemples :
+# Export complet en JSON
+mongoexport --db code_post --collection zip --out exportZIP.json
+
+# Export en format JSON canonique (types BSON préservés)
+mongoexport --db code_post --collection zip --jsonFormat=canonical --out export.json
+
+# Export de champs spécifiques
+mongoexport --db code_post --collection zip --fields "_id,city,state" --out exportFields.json
+
+Limitation : Le format JSON ne préserve pas tous les types BSON -> perte de fidélité pour certains types de données.
+
+================================================================================
+
+Import (mongoimport)
+- Importe des données depuis un fichier JSON/CSV vers une collection.
+- Syntaxe typique :
+  mongoimport --db <nom_bd> --collection <coll> --file <fichier_source>
+
+================================================================================
+
+SAUVEGARDE & RESTAURATION BINAIRES (BSON)
+Pour une copie fidèle et complète (données, index, types BSON), on utilise les outils binaires.
+
+Sauvegarde (mongodump)
+- Sauvegarde une base entière (ou spécifique) en fichiers BSON.
+- Syntaxe de base :
+  mongodump --db <nom_bd> --out <dossier_sauvegarde>
+
+Exemples :
+# Sauvegarde d'une base spécifique
+mongodump --db code_post --out C:\sauvegarde
+
+# Sauvegarde de toutes les bases
+mongodump --out C:\sauvegarde_complete
+
+Résultat :
+- Un dossier par base (code_post/).
+- Fichiers .bson (données) et .metadata.json (métadonnées) par collection.
+
+================================================================================
+
+Restauration (mongorestore)
+- Restaure une sauvegarde BSON dans une base MongoDB.
+- Syntaxe de base :
+  mongorestore --db <nouvelle_bd> <dossier_sauvegarde>
+
+Exemples :
+# Restauration complète d'une base dans une nouvelle base
+mongorestore --db code_post2 C:\sauvegarde\code_post
+
+# Restauration d'une collection spécifique avec --nsInclude
+mongorestore --db code_post3 --nsInclude="code_post.zip" C:\sauvegarde\code_post
+
+Note : Les options --db et --collection sont dépréciées pour la sélection de collections ; utiliser --nsInclude à la place.
+
+================================================================================
+
+SAUVEGARDE/RESTAURATION AVEC CONNEXION DISTANTE
+Il est possible de spécifier une chaîne de connexion pour travailler sur un serveur distant :
+
+mongodump --uri="mongodb://utilisateur:mdp@serveur:27017/ma_base" --out ./backup
+mongorestore --uri="mongodb://utilisateur:mdp@serveur:27017" ./backup
+
+================================================================================
+
+DIFFÉRENCE CLÉ : I/E vs S/R
+
+Caractéristique        | Import/Export (JSON/CSV) | Sauvegarde/Restauration (BSON)
+-----------------------|--------------------------|------------------------------------
+Format                 | Lisible (JSON, CSV)      | Binaire BSON
+Fidélité               | Perte de fidélité        | Préservation complète (types, index)
+Usage principal        | Échanges, intégration    | Sauvegarde complète, migration
+Outils                 | mongoexport, mongoimport | mongodump, mongorestore

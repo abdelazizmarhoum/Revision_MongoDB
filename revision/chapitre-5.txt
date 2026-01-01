@@ -1,0 +1,119 @@
+CHAPITRE 5 – MONGODB : LA VALIDATION DE DOCUMENTS
+================================================================================
+
+INTRODUCTION À LA VALIDATION DES DONNÉES
+- MongoDB est schemaless (sans schéma prédéfini), ce qui offre une grande flexibilité.
+- Cependant, dans des contextes business ou applicatifs réels, il est souvent nécessaire d’imposer un schéma fixe et des règles de validation pour garantir l’intégrité des données.
+- Les premières versions de MongoDB laissaient la validation à la charge de l’application cliente.
+- Depuis, MongoDB intègre un validateur de schéma JSON ($jsonSchema) pour renforcer l’intégrité des données au niveau de la base.
+
+================================================================================
+
+VALIDATEUR DE SCHÉMA JSON ($jsonSchema)
+- Permet de définir des règles de validation pour les documents d’une collection.
+- S’applique aux opérations d’insertion et de mise à jour.
+- Peut aussi être utilisé dans les requêtes de lecture (find, aggregate) et de modification/suppression.
+
+Syntaxe de base pour créer une collection avec validation :
+
+db.createCollection("nom_collection", {
+  validator: { $jsonSchema: <schéma> }
+});
+
+================================================================================
+
+CRÉATION D’UN SCHÉMA DE VALIDATION – EXEMPLE
+Le schéma définit :
+- Les champs obligatoires (required).
+- Le type de données (bsonType).
+- Les contraintes de valeur (minimum, maximum).
+- La validation des sous-documents (properties).
+
+Exemple de schéma (varSchema) pour une collection students :
+
+var varSchema = {
+  bsonType: "object",
+  required: ["nom", "annee", "specialite", "addresse"],
+  properties: {
+    nom: { bsonType: "string" },
+    annee: {
+      bsonType: "int",
+      minimum: 2018,
+      maximum: 3017,
+      description: "doit être un entier entre 2018 et 3017"
+    },
+    specialite: { bsonType: "string" },
+    scores: {
+      bsonType: "double",
+      description: "si présent, doit être un double"
+    },
+    addresse: {
+      bsonType: "object",
+      required: ["ville", "boulevard"],
+      properties: {
+        ville: { bsonType: "string" },
+        boulevard: { bsonType: "string" }
+      }
+    }
+  }
+};
+
+Points clés :
+- annee doit être un int entre 2018 et 3017.
+- scores n’est pas obligatoire, mais s’il existe, il doit être de type double.
+- addresse est un sous-document avec ses propres champs obligatoires.
+
+================================================================================
+
+APPLICATION DU SCHÉMA À UNE COLLECTION
+Création de la collection avec validation :
+
+db.createCollection("students", { validator: { $jsonSchema: varSchema } });
+
+Insertions test :
+
+// Document valide
+db.students.insert({
+  nom: "Karim JABOUR",
+  annee: NumberInt(2019),
+  specialite: "IA",
+  scores: 3.0,
+  addresse: { ville: "NYC", boulevard: "Al jabr" }
+});
+
+// Document invalide (manque "boulevard" dans addresse)
+db.students.insert({
+  nom: "Aziz ROUDANT",
+  annee: NumberInt(2020),
+  specialite: "BIGDATA",
+  scores: 2.0,
+  addresse: { app: "IB", rue: "Zarktouni" } // erreur : boulevard manquant
+});
+
+================================================================================
+
+UTILISATION AVANCÉE DE $jsonSchema DANS LES REQUÊTES
+- On peut utiliser $jsonSchema in find, updateMany, deleteOne, etc., pour cibler les documents qui satisfont (ou non) le schéma.
+
+Recherche de documents valides selon le schéma :
+db.students.find({ $jsonSchema: varSchema });
+
+Recherche de documents invalides selon le schéma :
+db.students.find({ $nor: [{ $jsonSchema: varSchema }] });
+
+Mise à jour ou suppression basée sur la validation :
+db.students.updateMany(
+  { $jsonSchema: varSchema },
+  { $set: { status: "valide" } }
+);
+
+db.students.deleteOne({ $nor: [{ $jsonSchema: varSchema }] });
+
+================================================================================
+
+MOTS-CLÉS JSONSCHEMA DISPONIBLES
+- MongoDB prend en charge un sous-ensemble des mots-clés JSON Schema.
+- Pour la liste complète, se référer au document complémentaire :  
+  Chapitre 5 Document Complémentaire - jsonSchema keywords.pdf.
+
+================================================================================

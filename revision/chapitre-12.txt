@@ -1,0 +1,130 @@
+CHAPITRE 12 – MONGODB : LA SÉCURISATION DES DONNÉES
+================================================================================
+
+DÉFINITIONS CLÉS
+- Authentification : Vérification de l’identité d’un utilisateur (qui êtes-vous ?).
+- Autorisation : Définition des droits d’accès d’un utilisateur authentifié (que pouvez-vous faire ?).
+
+> Règle : L’authentification précède l’autorisation. Sans authentification, pas de contrôle fin des accès.
+
+================================================================================
+
+DEUX MODES DE FONCTIONNEMENT
+1. Mode sans authentification (défaut)
+   - Aucun login/mot de passe requis.
+   - Dangereux : toute personne ayant accès au port MongoDB peut tout faire.
+   - Utilisé jusqu’ici dans les TP.
+
+2. Mode avec authentification
+   - Nécessite une configuration explicite.
+   - Oblige chaque client à s’authentifier avant toute opération.
+   - Recommandé pour toute instance en production.
+
+================================================================================
+
+ACTIVATION DE L’AUTHENTIFICATION – PROCÉDURE EN 7 ÉTAPES
+
+Étape 1 : Démarrer mongod sans contrôle d’accès
+mongod
+
+Puis dans une autre console :
+mongo
+
+Étape 2 : Créer un utilisateur administrateur
+Dans le shell mongo, depuis la base admin :
+use admin
+db.createUser({
+  user: "dbAdmin",
+  pwd: passwordPrompt(), // ou mot de passe en clair : "motdepasse"
+  roles: [
+    { role: "userAdminAnyDatabase", db: "admin" },
+    "readWriteAnyDatabase"
+  ]
+})
+
+- userAdminAnyDatabase : permet de gérer les utilisateurs sur toutes les bases.
+- readWriteAnyDatabase : donne un accès en lecture/écriture sur toutes les bases.
+
+Étape 3 : Redémarrer mongod avec contrôle d’accès
+Arrêter l’instance :
+db.adminCommand({ shutdown: 1 })
+
+Redémarrer avec --auth :
+mongod --auth
+
+Ou via un fichier de configuration (mongod.conf) :
+security:
+  authorization: enabled
+
+Étape 4 : Se connecter en tant qu’administrateur
+Méthode 1 – Authentification directe :
+mongo --authenticationDatabase "admin" -u "dbAdmin" -p
+
+Méthode 2 – Authentification après connexion :
+mongo
+use admin
+db.auth("dbAdmin", passwordPrompt())
+
+Étape 5 : Créer des utilisateurs supplémentaires
+Exemple : création d’un utilisateur util1 avec des droits spécifiques.
+use test // base d’authentification de l’utilisateur
+db.createUser({
+  user: "util1",
+  pwd: passwordPrompt(),
+  roles: [
+    { role: "read", db: "etd" },
+    { role: "readWrite", db: "zip_code" }
+  ]
+})
+
+> Note : La base d’authentification (test) ne limite pas les droits ; les rôles peuvent s’appliquer à d’autres bases.
+
+Étape 6 : Se connecter avec util1
+mongo -u "util1" --authenticationDatabase "test" -p
+
+Étape 7 : Tester les droits
+- util1 peut lire dans etd et lire/écrire dans zip_code.
+- Toute tentative d’accès non autorisée sera refusée.
+
+================================================================================
+
+GESTION DES UTILISATEURS ET DES RÔLES
+
+Rôles intégrés (Built-in Roles)
+MongoDB propose des rôles prédéfinis pour couvrir les besoins courants :
+- read / readWrite : accès lecture/écriture sur une base.
+- dbAdmin : administration d’une base (index, statistiques…).
+- userAdmin : gestion des utilisateurs d’une base.
+- userAdminAnyDatabase : gestion des utilisateurs sur toutes les bases.
+- dbOwner : tous les droits sur une base (lecture, écriture, administration).
+
+Documentation officielle :
+- Rôles intégrés : https://docs.mongodb.com/manual/reference/built-in-roles/
+- Gestion des utilisateurs et rôles : https://docs.mongodb.com/manual/tutorial/manage-users-and-roles/
+
+Lister les utilisateurs
+use admin
+db.system.users.find().pretty()
+// ou
+show users
+
+Modifier un mot de passe
+db.changeUserPassword("util1", "nouveauMotDePasse")
+
+Ajouter / Retirer des rôles
+// Ajouter un rôle
+db.grantRolesToUser("util1", [{ role: "readWrite", db: "covid" }])
+
+// Retirer un rôle
+db.revokeRolesFromUser("util1", [{ role: "readWrite", db: "etd" }])
+
+Supprimer un utilisateur
+use admin
+db.runCommand({
+  dropUser: "util1",
+  writeConcern: { w: "majority", wtimeout: 5000 }
+})
+
+Précautions :
+- Avoir au moins un autre administrateur avant de supprimer un userAdminAnyDatabase.
+- Posséder les droits dropUser sur la base concernée.

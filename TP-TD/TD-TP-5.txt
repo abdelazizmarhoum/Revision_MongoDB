@@ -1,0 +1,79 @@
+TD/TP 5 – INDEXATION ET PERFORMANCE SOUS MONGODB
+================================================================================
+
+1. CRÉATION D’UNE BASE DE TEST (FICTIVE)
+
+Insertion de 7 millions de documents :
+for(i = 1; i <= 7000000; i++) {
+  db.personnes.save({
+    nom: "nom " + i,
+    prenom: "prenom " + i,
+    age: i,
+    compteur: i
+  })
+}
+
+Vérification du nombre de documents :
+db.personnes.count()  // doit retourner 7000000
+
+================================================================================
+
+2. CRÉATION D’UN INDEX
+
+Lister les index existants :
+db.personnes.getIndexes()
+
+Créer un index sur le champ compteur :
+db.personnes.createIndex({ compteur: 1 })  // 1 = ordre croissant, -1 = décroissant
+
+Vérifier la création de l’index :
+db.personnes.getIndexes()
+
+================================================================================
+
+3. ÉVALUATION DES PERFORMANCES AVEC explain()
+
+Requête sans index (sur age) :
+db.personnes.find({ age: 10 }).count()
+
+Analyser la requête avec explain("queryPlanner") :
+db.personnes.explain("queryPlanner").find({ age: 10 }).count()
+- Stage : COLLSCAN (scan complet de la collection).
+- Aucun index utilisé.
+
+Analyser avec explain("executionStats") :
+db.personnes.explain("executionStats").find({ age: 10 }).count()
+- executionTimeMillis : ~10 000 ms (10 s)
+- totalDocsExamined : 7 000 000 (tous les documents scannés)
+
+Requête avec index (sur compteur) :
+db.personnes.find({ compteur: 10 }).count()
+
+Analyser la requête indexée :
+db.personnes.explain("executionStats").find({ compteur: 10 }).count()
+- executionTimeMillis : ~0 ms
+- totalKeysExamined : 1 (seule la clé indexée est consultée)
+- totalDocsExamined : 1 (un seul document est récupéré)
+- Stage : IXSCAN (utilisation de l’index)
+
+================================================================================
+
+4. INDEX DE TYPE TEXTE (FULL-TEXT)
+
+Créer un index texte sur le champ prenom :
+db.personnes.createIndex({ prenom: "text" })
+
+Utilisation de l’index texte :
+db.personnes.find({ $text: { $search: "prenom 1000" } })
+
+================================================================================
+
+RÉCAPITULATIF DES COMMANDES IMPORTANTES
+
+Commande                                             | Description
+-----------------------------------------------------|-------------
+db.collection.createIndex({ champ: 1 })              | Créer un index simple (croissant)
+db.collection.getIndexes()                           | Lister les index existants
+db.collection.explain("executionStats").find(...)    | Analyser performance + stats d’exécution
+db.collection.createIndex({ champ: "text" })         | Créer un index full-text
+db.collection.find({ $text: { $search: "..." } })    | Requête utilisant l’index texte

@@ -1,0 +1,122 @@
+CHAPITRE 1 - INTRODUCTION AUX BASES DE DONNÉES NoSQL
+
+=== LE BIG DATA ET L'ARRIVÉE DU NoSQL ===
+
+• Explosion des données : de 2 zettaoctets (2010) à 64 zettaoctets (2020)
+• Prévision : 180 zettaoctets en 2025 (croissance de ~40% par an)
+• Raisons principales : objets connectés et 5G
+
+=== LE PROBLÈME DE LA SCALABILITÉ ===
+
+Scalabilité Verticale :
+- Augmenter les ressources d'une seule machine (CPU, RAM, etc.)
+- Problèmes : très cher, limite physique, arrêt du système, faible tolérance aux pannes
+
+Scalabilité Horizontale :
+- Ajouter plus de serveurs pour partager la charge
+- Pas de limite en théorie, moins cher
+- Meilleure solution pour les gros volumes de données
+
+=== LE PROBLÈME DES BASES DE DONNÉES RELATIONNELLES ===
+
+• Les bases relationnelles doivent respecter les règles ACID
+• Difficile de faire de la scalabilité horizontale
+• Les jointures et transactions ralentissent le système dans une architecture distribuée
+• Exemple : 1000 transactions/min × 2 Ko = ~300 Ko/s entre serveurs
+  → Le système tombe en panne rapidement
+
+=== LA SOLUTION NoSQL ===
+
+Définition :
+- NoSQL = "Not Only SQL" (Pas seulement SQL)
+- Base de données non relationnelle venue du monde Web
+- Pas de SQL classique
+- Pas besoin de schéma de données fixe
+
+Historique :
+- 1998 : Terme créé par Carlo Strozzi (base relationnelle sans SQL)
+- 2009 : Le terme est utilisé pour les bases non-relationnelles
+
+Points clés :
+• Pas de jointures et transactions pour avoir un temps de réponse rapide
+• On abandonne les règles ACID classiques
+• Objectifs : haute disponibilité, partage des données, tolérance aux pannes
+• Peut gérer de très gros volumes de données
+
+=== LES 4 TYPES DE BASES NoSQL ===
+
+1. Bases Orientées Document :
+   - Stockage dans des documents (souvent sans schéma fixe)
+   - Utilisation : CMS, applications mobiles/Web avec beaucoup de trafic
+   - Exemples : MongoDB, CouchDB, MarkLogic
+
+2. Bases Clé/Valeur :
+   - La plus simple : une clé unique → une valeur
+   - Objectif : très bonnes performances pour des données simples
+   - Exemples : Aerospike, Redis, Riak
+
+3. Bases en Colonnes :
+   - Tables avec beaucoup de colonnes
+   - Très rapide pour lire de gros volumes de données
+   - Utilisation : recherche Internet, grandes applications Web, analyse de données
+   - Exemples : Accumulo, Cassandra, HBase
+
+4. Bases Orientées Graphe :
+   - Stockage sous forme de graphes
+   - Utilisation : systèmes de recommandation, réseaux sociaux
+   - Exemples : InfiniteGraph, Neo4j
+
+=== LES RÈGLES ACID ===
+
+A - Atomicité : Toutes les opérations réussissent ou aucune ne réussit
+C - Cohérence : Les changements respectent toutes les règles de la base
+I - Isolation : Les transactions ne se gênent pas entre elles
+D - Durabilité : Les changements sont gardés même en cas de panne
+
+Note importante :
+• MongoDB respecte ACID depuis la version 4.0 (transactions multi-documents)
+• Version 4.2 : transactions ACID distribuées
+• La plupart du temps, ACID n'est pas nécessaire car transaction sur un seul document
+
+BASE vs ACID :
+• BASE = Basically Available, Soft State, Eventually Consistent
+• La disponibilité est plus importante que la cohérence
+• MongoDB n'est PAS BASE (cohérence stricte, pas éventuelle)
+
+=== LA DÉNORMALISATION ===
+
+Normalisation (Base relationnelle) :
+- Schéma précis qui définit les types et relations
+- Il faut bloquer toutes les tables pour faire une modification
+- Limite le nombre de mises à jour en même temps
+- Impossible sur plusieurs serveurs
+
+Dénormalisation (NoSQL) :
+- On duplique certaines colonnes pour éviter les jointures
+- Permet la scalabilité horizontale
+- Il faut mettre à jour plusieurs tables si une donnée dupliquée change
+
+=== UTILISATION EN ENTREPRISE ===
+
+1. Extraction de logs : 
+   Stocker et analyser différents types de logs (serveur, applications, utilisateurs)
+
+2. Réseaux sociaux d'entreprise : 
+   Plateformes de communication (forums, blogs, messages) pour employés/clients/partenaires
+
+3. Intégration de flux externes : 
+   Données de partenaires avec des formats différents et peu de contrôle
+
+4. Intégration d'Applications d'Entreprise (IAE) : 
+   Garder de gros volumes de données pour les audits
+
+5. Content Management Service (CMS) : 
+   Rassembler les flux d'informations de différents secteurs (vente, marketing, RH, production)
+
+=== LE MARCHÉ ===
+
+• Plus de 130 solutions NoSQL sur le marché
+• Principalement Open Source ou SaaS
+• Grandes entreprises : Facebook, Google, LinkedIn
+• Développés d'abord pour leurs besoins internes puis rendus publics
+• Rôle important de la Fondation Apache

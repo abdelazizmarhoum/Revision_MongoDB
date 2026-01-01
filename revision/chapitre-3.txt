@@ -1,0 +1,109 @@
+CHAPITRE 3 – MONGODB : LE MODÈLE DE REPRÉSENTATION DE DOCUMENT JSON
+================================================================================
+
+QU’EST-CE QUE JSON ?
+
+Définition :
+- JavaScript Object Notation : format d’échange de données léger, textuel et structuré.
+- Alternative plus légère et plus rapide à analyser que XML.
+- Indépendant de tout langage de programmation, bien que dérivé de la notation objet de JavaScript.
+- Extension des fichiers : .json
+
+Historique :
+- Créé par Douglas Crockford entre 2002 et 2005.
+- Normalisé par RFC 8259 (IETF) et ECMA-404 (dernière édition : décembre 2017).
+
+================================================================================
+
+STRUCTURE DE BASE DE JSON
+
+JSON repose sur deux structures universelles :
+1. Collection de paires clé/valeur (objet, dictionnaire, tableau associatif).
+2. Liste ordonnée de valeurs (tableau, liste, séquence).
+
+Types de valeurs possibles :
+- Chaîne de caractères ("string")
+- Nombre (123, 45.67)
+- Booléen (true, false)
+- null
+- Objet ({ ... })
+- Tableau ([ ... ])
+
+-> Ces structures peuvent être imbriquées sans limite.
+
+================================================================================
+
+EXEMPLES DE STRUCTURE JSON
+
+Objet simple :
+{
+  "classe": "abssn",
+  "active": true,
+  "nb": 3,
+  "etudiants": [
+    {"prénom": "John", "nom": "Doe", "age": 19},
+    {"prénom": "Jane", "nom": "Doe", "age": 19}
+  ]
+}
+
+Tableau hétérogène :
+["SQL", 250, null, "NoSQL", false]
+
+Exemple concret (données structurées) :
+{
+  "nom": "Félicité",
+  "age": 10,
+  "race": "chat de gouttière",
+  "aime": ["manger du thon", "grimper aux arbres", "dormir"],
+  "poids": 3.5
+}
+
+Imbrication complexe :
+{
+  "name": "sensitive",
+  "reddit_data": {
+    "reddit": {
+      "username": "sensitive$oup",
+      "dob": {"month": 1970, "day": 1, "year": 1}
+    }
+  }
+}
+
+================================================================================
+
+UTILISATIONS PRINCIPALES DE JSON
+
+- Échange de données entre applications hétérogènes (ex: API web, services REST).
+- Sérialisation/désérialisation d’objets.
+- Fichiers de configuration.
+- Communication client/serveur via HTTP avec l’en-tête :
+  Content-Type: application/json
+
+================================================================================
+
+AVANTAGES DE JSON
+
+- Peu verbeux : lisible par l’humain et la machine.
+- Syntaxe simple et réduite, facile à apprendre.
+- Types de données simples et universels.
+- Facile à mettre en œuvre par les développeurs.
+- Indépendant du langage.
+
+================================================================================
+
+LIMITATIONS DE JSON
+
+- Pas de types étendus : pas de support natif pour les dates, couleurs, etc. -> utilisation de chaînes.
+- Pas de sécurité des données : pas de limites fixes pour les entiers, pas de NaN.
+- Pas de distinction entre entier et flottant.
+- Pas de commentaires dans la syntaxe (limite son utilisation pour la configuration).
+- Représentation textuelle uniquement -> peut être moins efficace que des formats binaires pour de très gros volumes.
+
+================================================================================
+
+JSON ET MONGODB
+
+- MongoDB stocke les données sous forme de documents BSON (Binary JSON), une extension binaire de JSON.
+- BSON conserve la flexibilité et la lisibilité de JSON tout en ajoutant des types de données supplémentaires (Date, Binary Data, etc.) et en optimisant le stockage et la vitesse d’accès.
+
+================================================================================

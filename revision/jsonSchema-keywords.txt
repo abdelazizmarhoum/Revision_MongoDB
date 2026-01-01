@@ -1,0 +1,102 @@
+DOCUMENT COMPLÉMENTAIRE – MOTS-CLÉS JSONSCHEMA DANS MONGODB
+================================================================================
+
+INTRODUCTION
+Ce document répertorie les mots-clés JSON Schema supportés par MongoDB pour la validation de documents via $jsonSchema.
+Ces mots-clés permettent de définir des contraintes de type, de valeur, de structure et de logique sur les champs des documents.
+
+================================================================================
+
+MOTS-CLÉS PAR CATÉGORIE
+
+1. DÉFINITION DU TYPE
+
+Mot-clé   | Type cible | Description
+----------|------------|-------------
+bsonType  | Tous       | Alias de type BSON (ex: "string", "int", "double", "array", "object"). Utilise les mêmes alias que l’opérateur $type.
+type      | Tous       | Type JSON (ex: "object", "array", "number", "boolean", "string", "null"). Ne supporte pas "integer" -> utiliser bsonType: "int" ou "long".
+enum      | Tous       | Tableau de valeurs autorisées pour le champ.
+
+2. LOGIQUE ET COMBINAISON DE SCHÉMAS
+
+Mot-clé   | Description
+----------|-------------
+allOf     | Le champ doit correspondre à tous les schémas spécifiés (ET logique).
+anyOf     | Le champ doit correspondre à au moins un des schémas spécifiés (OU logique).
+oneOf     | Le champ doit correspondre à exactement un des schémas spécifiés (OU exclusif).
+not       | Le champ ne doit pas correspondre au schéma spécifié (NON logique).
+
+3. CONTRAINTES SUR LES NOMBRES
+
+Mot-clé           | Description
+------------------|-------------
+multipleOf        | Le nombre doit être un multiple de la valeur donnée.
+maximum / minimum | Valeur maximale / minimale (inclusive par défaut).
+exclusiveMaximum  | Si true, la limite est exclusive (> ou <). Sinon, elle est inclusive (>= ou <=).
+exclusiveMinimum  | Si true, la limite est exclusive (> ou <). Sinon, elle est inclusive (>= ou <=).
+
+4. CONTRAINTES SUR LES CHAÎNES
+
+Mot-clé             | Description
+--------------------|-------------
+maxLength / minLength | Longueur maximale / minimale de la chaîne (en caractères).
+pattern             | La chaîne doit correspondre à l’expression régulière fournie.
+
+5. CONTRAINTES SUR LES OBJETS
+
+Mot-clé               | Description
+----------------------|-------------
+maxProperties         | Nombre maximal de propriétés dans l’objet.
+minProperties         | Nombre minimal de propriétés dans l’objet.
+required              | Tableau des noms de champs obligatoires dans l’objet.
+properties            | Objet définissant le schéma de chaque propriété individuellement.
+additionalProperties  | Si false : interdit les champs non listés dans properties. Si un objet : les champs supplémentaires doivent valider ce schéma.
+patternProperties     | Les propriétés dont le nom correspond à une regex doivent valider le schéma associé.
+dependencies          | Dépendances entre champs (ex: si le champ A est présent, alors B doit l’être aussi).
+
+6. CONTRAINTES SUR LES TABLEAUX
+
+Mot-clé           | Description
+------------------|-------------
+items             | Schéma que chaque élément du tableau doit respecter.
+additionalItems   | Si false : interdit les éléments au-delà de ceux définis dans items.
+maxItems / minItems | Nombre maximal / minimal d’éléments dans le tableau.
+uniqueItems       | Si true, tous les éléments du tableau doivent être uniques.
+
+7. MÉTADONNÉES (sans effet de validation)
+
+Mot-clé     | Description
+------------|-------------
+title       | Titre descriptif du schéma (informel).
+description | Description textuelle du schéma (documentation).
+
+================================================================================
+
+EXEMPLE SYNTHÉTIQUE UTILISANT PLUSIEURS MOTS-CLÉS
+
+var schema = {
+  bsonType: "object",
+  required: ["nom", "age", "notes"],
+  properties: {
+    nom: { bsonType: "string", minLength: 2, maxLength: 50 },
+    age: { bsonType: "int", minimum: 18, maximum: 100 },
+    notes: {
+      bsonType: "array",
+      minItems: 1,
+      maxItems: 10,
+      items: { bsonType: "double", minimum: 0, maximum: 20 }
+    },
+    email: {
+      bsonType: "string",
+      pattern: "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$"
+    }
+  },
+  additionalProperties: false // interdit tout champ non listé
+};
+
+================================================================================
+
+UTILISATION TYPIQUE DANS UN VALIDATEUR MONGODB
+db.createCollection("etudiants", {
+  validator: { $jsonSchema: schema }
+});

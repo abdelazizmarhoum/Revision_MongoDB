@@ -1,0 +1,113 @@
+CHAPITRE 6 – MONGODB : LES AGRÉGATIONS
+================================================================================
+
+DÉFINITION DU PIPELINE D’AGRÉGATION
+- Agréger = traiter des données avec une séquence d’étapes (stages) appliquées dans un ordre spécifique.
+- Chaque étape transforme les documents et les passe à l’étape suivante.
+- Syntaxe générale :
+  db.collection.aggregate([ { <stage1> }, { <stage2> }, ... ])
+
+================================================================================
+
+OPÉRATEURS D’AGRÉGATION PRINCIPAUX
+
+1. $group – Regroupement
+- Regroupe les documents par une clé (_id) et applique des opérateurs d’accumulation.
+- Exemple : population totale par état :
+  db.zips.aggregate([
+    { $group: { _id: "$state", population: { $sum: "$pop" } } }
+  ])
+
+2. $match – Filtre
+- Filtre les documents comme find(). À placer tôt dans le pipeline pour réduire le volume de données.
+- Exemple : filtrer les documents de Californie avant regroupement :
+  db.zips.aggregate([
+    { $match: { state: "CA" } },
+    { $group: { _id: "$city", population: { $sum: "$pop" } } }
+  ])
+
+3. $sort – Tri
+- Trie les documents par champ(s) croissant (1) ou décroissant (-1).
+- Exemple : trier les villes par population décroissante :
+  db.zips.aggregate([
+    { $group: { _id: "$city", population: { $sum: "$pop" } } },
+    { $sort: { population: -1 } }
+  ])
+
+4. $project – Sélection de champs
+- Garde ou exclut des champs, crée de nouveaux champs calculés.
+- Exemple : conserver uniquement la ville et la population.
+
+5. $limit / $skip – Pagination
+- $limit : limite le nombre de documents.
+- $skip : saute un nombre donné de documents.
+
+6. $unwind – Décomposition de tableaux
+- Décompose un champ tableau en plusieurs documents (un par élément).
+
+7. $out – Écriture des résultats
+- Écrit le résultat de l’agrégation dans une nouvelle collection.
+
+================================================================================
+
+OPÉRATEURS D’ACCUMULATION DANS $group
+
+Opérateur                | Description                                         | Exemple
+-------------------------|-----------------------------------------------------|---------
+$sum                     | Somme des valeurs                                   | { $sum: "$pop" }
+$avg                     | Moyenne                                             | { $avg: "$pop" }
+$min / $max              | Valeur min/max                                      | { $min: "$pop" }
+$first / $last           | Premier/dernier document du groupe                  | { $first: "$city" }
+$push / $addToSet        | Ajoute des valeurs à un tableau (avec/sans doublons)| { $push: "$zip" }
+$stdDevPop / $stdDevSamp | Écart-type (population / échantillon)               | { $stdDevPop: "$pop" }
+
+Exemple : population moyenne par état :
+db.zips.aggregate([
+  { $group: { _id: "$state", avgPop: { $avg: "$pop" } } }
+])
+
+================================================================================
+
+EXEMPLES AVANCÉS DE PIPELINE
+
+Nombre de villes par état
+db.zips.aggregate([
+  { $group: { _id: { state: "$state", city: "$city" } } }, // Étape 1 : regroupement état+ville
+  { $group: { _id: "$_id.state", nb_villes: { $sum: 1 } } } // Étape 2 : comptage par état
+])
+
+États avec le plus de villes de plus de 100 000 habitants
+db.zips.aggregate([
+  { $group: { _id: { state: "$state", city: "$city" }, population: { $sum: "$pop" } } },
+  { $match: { population: { $gt: 100000 } } },
+  { $group: { _id: "$_id.state", nb_villes: { $sum: 1 } } },
+  { $sort: { nb_villes: -1 } }
+])
+
+Résultat partiel :
+{ "_id": "CA", "nb_villes": 44 }
+{ "_id": "TX", "nb_villes": 22 }
+{ "_id": "FL", "nb_villes": 20 }
+
+Population par ville en Californie, triée
+db.zips.aggregate([
+  { $match: { state: "CA" } },
+  { $group: { _id: "$city", population: { $sum: "$pop" } } },
+  { $sort: { population: -1 } }
+])
+
+================================================================================
+
+LIMITATION MÉMOIRE ET allowDiskUse
+- Par défaut, une étape d’agrégation ne peut utiliser plus de 100 Mo de mémoire.
+- Si dépassement -> erreur.
+- Solution : activer allowDiskUse: true pour délester sur le disque.
+
+Syntaxe :
+db.zips.aggregate([
+  { $group: ... },
+  { $match: ... },
+  { $sort: ... }
+], { allowDiskUse: true })
+
+================================================================================

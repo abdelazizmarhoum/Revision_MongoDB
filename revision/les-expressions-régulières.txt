@@ -1,0 +1,115 @@
+EXPRESSIONS RÉGULIÈRES (REGEX) DANS MONGODB
+================================================================================
+
+Opérateur $regex
+Utilisé pour rechercher des chaînes correspondant à un motif.
+
+Syntaxe
+{ champ: { $regex: /motif/, $options: 'options' } }
+{ champ: { $regex: 'motif', $options: 'options' } }
+{ champ: /motif/options } // Raccourci
+
+================================================================================
+
+MÉTACARACTÈRES COURANTS
+
+Caractère | Signification                        | Exemple
+----------|--------------------------------------|---------
+.         | N'importe quel caractère (sauf \n)   | /a.c/ -> "abc", "axc"
+^         | Début de chaîne                      | /^Bon/ -> "Bonjour"
+$         | Fin de chaîne                        | /jour$/ -> "Bonjour"
+*         | 0 ou plusieurs répétitions           | /a*/ -> "", "a", "aaa"
++         | 1 ou plusieurs répétitions           | /a+/ -> "a", "aaa"
+?         | 0 ou 1 répétition                    | /a?/ -> "", "a"
+{n}       | Exactement n répétitions             | /a{3}/ -> "aaa"
+{n,}      | n répétitions ou plus                | /a{2,}/ -> "aa", "aaa"
+{n,m}     | Entre n et m répétitions             | /a{2,4}/ -> "aa", "aaa"
+[abc]     | Un des caractères listés             | /[abc]/ -> "a", "b", "c"
+[^abc]    | N'importe quel caractère sauf a,b,c  | /[^abc]/ -> "d", "1"
+\d        | Chiffre (équivalent à [0-9])         | /\d+/ -> "123"
+\D        | Non-chiffre                          | /\D+/ -> "abc"
+\w        | Caractère alphanumérique ou _        | /\w+/ -> "a1_"
+\W        | Non-alphanumerique                    | /\W+/ -> "@! "
+\s        | Espace (espace, tab, \n)             | /\s+/ -> "  "
+\S        | Non-espace                           | /\S+/ -> "abc"
+|         | OU logique                           | /a|b/ -> "a" ou "b"
+()        | Groupe de capture                    | /(ab)+/ -> "abab"
+
+================================================================================
+
+OPTIONS DE $regex
+
+Option | Signification                         | Exemple
+-------|---------------------------------------|---------
+i      | Insensible à la casse                 | /abc/i -> "ABC", "AbC"
+m      | Mode multiligne (^ et $ par ligne)    | /^a/m -> "a\nb" (ligne 1)
+x      | Ignore les espaces dans le motif      | /a b/x = ab
+s      | . inclut \n (single-line mode)        | /a.b/s -> "a\nb"
+
+================================================================================
+
+EXEMPLES PRATIQUES MONGODB
+
+// Recherche contenant "ville" (insensible à la casse)
+db.col.find({ ville: { $regex: /ville/i } })
+
+// Commence par "New" suivi de n'importe quoi, puis "y"
+db.col.find({ ville: { $regex: /^New.*y/ } })
+
+// Contient des chiffres
+db.col.find({ champ: { $regex: /\d+/ } })
+
+// Fini par "ton" ou "ville"
+db.col.find({ champ: { $regex: /ton$|ville$/ } })
+
+Raccourcis syntaxiques :
+{ ville: /ville/i }            // = $regex avec option i
+{ ville: /^Paris/ }            // Commence par "Paris"
+{ ville: /paris|lyon/i }       // Contient "paris" ou "lyon"
+
+================================================================================
+
+PATRONS RÉGULIERS COURANTS
+
+Type           | Regex                                                  | Exemple valide
+---------------|--------------------------------------------------------|---------------
+Email          | ^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$       | test@domaine.com
+Téléphone FR   | ^(?:(?:\+|00)33\|0)[1-9](\d{2}){4}$                    | 0612345678
+Code postal    | ^\d{5}$                                                | 75001
+Date (JJ/MM/AA)| ^(0[1-9]|[12][0-9]|3[01])/(0[1-9]|1[0-2])/\d{4}$       | 31/12/2023
+URL            | ^https?://[^\s/$.?#].[^\s]*$                           | https://example.com
+Utilisateur    | ^[a-zA-Z0-9_]{3,20}$                                   | john_doe123
+
+================================================================================
+
+VALIDATION DANS UN SCHÉMA JSON
+
+db.createCollection("users", {
+  validator: {
+    $jsonSchema: {
+      bsonType: "object",
+      required: ["email", "phone"],
+      properties: {
+        email: {
+          bsonType: "string",
+          pattern: "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$"
+        },
+        phone: {
+          bsonType: "string",
+          pattern: "^[0-9\\s\\.\\-+()]{10,15}$"
+        }
+        zipCode: {
+          bsonType: "string",
+          pattern: "^\\d{5}$"
+        }
+      }
+    }
+  }
+})
+
+================================================================================
+
+CONSEILS DE PERFORMANCE
+- Utilisez l'ancrage de début (^) quand c'est possible.
+- Créez un index sur le champ si vous utilisez un ancrage de début (^).
+- Évitez les expressions trop complexes sur de larges collections sans index.
