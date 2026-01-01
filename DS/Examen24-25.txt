@@ -1,0 +1,72 @@
+EXAMEN FINAL 2024–2025
+================================================================================
+Documents autorisés
+1 point pour la rédaction
+
+EXERCICE 1 : 9 POINTS
+
+1. Dans le serveur MongoDB, on retrouve toujours les deux bases de données "admin" et "local", instaurées par défaut. Quelle est la nature des informations stockées dans chacune de ces bases ?
+
+2. Expliquer en quelques mots le fonctionnement et l'utilité du $unwind dans le pipeline des agrégations.
+
+3. Donner la manière qui permet de mesurer les performances d'une requête, en expliquant les informations qu'elle fournit.
+
+4. Donnez les étapes pour activer l'authentification sur une base de données MongoDB.
+
+5. Donnez la différence entre la sauvegarde/restauration et l'importation/exportation.
+
+6. Dans une réplication, si le serveur principal s'arrête de fonctionner, lorsqu'il reprend, reprendra-t-il son rôle de serveur principal ou passera-t-il serveur secondaire ?
+
+================================================================================
+
+EXERCICE 2 : 12 POINTS
+
+Bases de données NoSQL représentée par deux collections : livraison et livreur.
+
+STRUCTURE DES DOCUMENTS :
+
+Collection "livraison" :
+{
+    "id": 1,
+    "Objet": "Pizza",
+    "id_livreur": 32,
+    "d_livraison": ISODate("2024-01-29T21:35:00Z"),
+    "adr_livraison": {
+        "avenue": "la griffe",
+        "imm": "11",
+        "app": "30"
+    },
+    "satisfaction": 4
+}
+
+Collection "livreur" :
+{
+    "id": 1,
+    "nom_prenom": "Inad TAYSI",
+    "typeTrans": "moto"
+}
+
+CHAMPS :
+- Objet : la nature de l'objet livré.
+- id_livreur : l’identifiant du livreur qui a livré la commande.
+- d_livraison : date et heure de livraison de la commande.
+- satisfaction : note donnée par le client (entre 1 et 5).
+- typeTrans : moyen de transport utilisé (moto, voiture, bicyclette, camion, ...).
+
+================================================================================
+
+TRAVAIL À FAIRE (Agrégations obligatoires) :
+
+1. Donner la liste de tous les objets livrés entre 2024-01-29T21:00:00 et 2024-01-30T00:00:00 (uniquement le champ objet et sans répétition).
+
+2. Donner le nombre de chaque type de moyen de transport utilisé par les livreurs.
+
+3. Donner la liste de tous les noms de livreurs qui ont livré entre 2024-02-04T21:00:00 et 2024-02-05T00:00:00 (sans répétition).
+
+4. Donner le nom de tous les livreurs qui ont livré dans l’avenue "elite".
+
+5. Compter le nombre des livraisons effectuées par le livreur "yassine chihab".
+
+6. Donner le nom du livreur qui a eu le nombre maximal de notes de satisfaction 5.
+
+NB : Les questions 3 à 6 nécessitent l’utilisation des jointures ($lookup).

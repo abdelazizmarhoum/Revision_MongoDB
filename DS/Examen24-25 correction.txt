@@ -1,0 +1,81 @@
+CORRECTION DE L'EXAMEN FINAL 2024-2025
+================================================================================
+
+EXERCICE 1 : QUESTIONS DE COURS (9 POINTS)
+
+1. Nature des bases par défaut :
+- admin : Stocke les informations relatives à l'authentification et aux rôles des utilisateurs (système de sécurité).
+- local : Stocke les données spécifiques à l'instance locale (ex: l'oplog pour la réplication). Les données de cette base ne sont jamais répliquées.
+
+2. Fonctionnement et utilité de $unwind :
+- Fonctionnement : Il décompose un champ de type tableau en plusieurs documents. Pour un tableau de N éléments, il génère N documents identiques sauf pour le champ décomposé qui ne contient plus qu'un seul élément.
+- Utilité : Permet d'effectuer des opérations d'agrégation (somme, moyenne, etc.) sur les éléments individuels d'un tableau.
+
+3. Mesurer les performances d'une requête :
+On utilise la méthode .explain("executionStats").
+- Informations fournies : Le temps d'exécution (executionTimeMillis), le mode de recherche (COLLSCAN pour scan complet ou IXSCAN pour l'utilisation d'index), et le nombre de documents/clés examinés.
+
+4. Étapes pour activer l'authentification :
+1. Démarrer mongod sans auth.
+2. Créer un administrateur dans la base admin (rôle userAdminAnyDatabase).
+3. Redémarrer mongod avec l'option --auth ou modifier mongod.conf (authorization: enabled).
+4. Se connecter et s'authentifier (db.auth()).
+
+5. Sauvegarde/Restauration vs Importation/Exportation :
+- Sauvegarde/Restauration (mongodump/mongorestore) : Format binaire BSON. Préserve les types de données, les index et les métadonnées. Idéal pour les sauvegardes complètes.
+- Importation/Exportation (mongoimport/mongoexport) : Format lisible (JSON/CSV). Perte possible de fidélité sur les types de données. Utile pour l'échange de données avec d'autres systèmes.
+
+6. Réplication après restart du principal :
+Lorsqu'il redémarre, il rejoint le Replica Set en tant que serveur secondaire. Il doit se synchroniser avec le nouveau primaire avant de pouvoir, éventuellement, redevenir éligible pour une nouvelle élection.
+
+================================================================================
+
+EXERCICE 2 : REQUÊTES D'AGRÉGATION ET JOINTURES (12 POINTS)
+
+1. Objets livrés entre deux dates (unique) :
+db.livraison.aggregate([
+  { $match: { d_livraison: { $gte: ISODate("2024-01-29T21:00:00Z"), $lte: ISODate("2024-01-30T00:00:00Z") } } },
+  { $group: { _id: "$Objet" } },
+  { $project: { _id: 0, objet: "$_id" } }
+])
+
+2. Nombre de types de transport :
+db.livreur.aggregate([
+  { $group: { _id: "$typeTrans", count: { $sum: 1 } } }
+])
+
+3. Noms des livreurs ayant livré entre deux dates (sans répétition) :
+db.livraison.aggregate([
+  { $match: { d_livraison: { $gte: ISODate("2024-02-04T21:00:00Z"), $lte: ISODate("2024-02-05T00:00:00Z") } } },
+  { $lookup: { from: "livreur", localField: "id_livreur", foreignField: "id", as: "info_livreur" } },
+  { $unwind: "$info_livreur" },
+  { $group: { _id: "$info_livreur.nom_prenom" } },
+  { $project: { _id: 0, nom: "$_id" } }
+])
+
+4. Noms des livreurs ayant livré dans l'avenue "elite" :
+db.livraison.aggregate([
+  { $match: { "adr_livraison.avenue": "elite" } },
+  { $lookup: { from: "livreur", localField: "id_livreur", foreignField: "id", as: "info_livreur" } },
+  { $unwind: "$info_livreur" },
+  { $group: { _id: "$info_livreur.nom_prenom" } },
+  { $project: { _id: 0, nom: "$_id" } }
+])
+
+5. Compter les livraisons de "yassine chihab" :
+db.livreur.aggregate([
+  { $match: { nom_prenom: "yassine chihab" } },
+  { $lookup: { from: "livraison", localField: "id", foreignField: "id_livreur", as: "ses_livraisons" } },
+  { $project: { total: { $size: "$ses_livraisons" } } }
+])
+
+6. Livreur avec le nombre maximal de satisfaction 5 :
+db.livraison.aggregate([
+  { $match: { satisfaction: 5 } },
+  { $group: { _id: "$id_livreur", total5: { $sum: 1 } } },
+  { $sort: { total5: -1 } },
+  { $limit: 1 },
+  { $lookup: { from: "livreur", localField: "_id", foreignField: "id", as: "livreur_star" } },
+  { $unwind: "$livreur_star" },
+  { $project: { _id: 0, nom: "$livreur_star.nom_prenom", total: "$total5" } }
+])

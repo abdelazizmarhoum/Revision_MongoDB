@@ -1,0 +1,110 @@
+CORRECTION DU DEVOIR SURVEILLÉ 2024-2025
+================================================================================
+
+EXERCICE 1 : REQUÊTES D'AGRÉGATION (15 POINTS)
+
+1. Documents de type "Journal" et source "Wiley" :
+db.publications.aggregate([
+  { $match: { type: "Journal", source: "Wiley" } }
+])
+
+2. Titres et types des livres depuis 2012 :
+db.publications.aggregate([
+  { $match: { type: "Livre", year: { $gte: 2012 } } },
+  { $project: { _id: 0, title: 1, type: 1 } }
+])
+
+3. Titres et auteurs pour l'auteur "Fabrice Cappel" :
+db.publications.aggregate([
+  { $match: { authors: "Fabrice Cappel" } },
+  { $project: { _id: 0, title: 1, authors: 1 } }
+])
+
+4. Titre et auteur principal (premier de la liste) de "Steve Jobs" :
+db.publications.aggregate([
+  { $match: { "authors.0": "Steve Jobs" } },
+  { $project: { _id: 0, title: 1, auteur_principal: { $arrayElemAt: ["$authors", 0] } } }
+])
+
+5. Liste des sources sans répétition :
+db.publications.aggregate([
+  { $group: { _id: "$source" } }
+])
+
+6. Titre des publications avec score 3 en 2023, trié par titre croissant :
+db.publications.aggregate([
+  { $match: { scores: { $elemMatch: { edition: 2023, score: 3 } } } },
+  { $sort: { title: 1 } },
+  { $project: { _id: 0, title: 1 } }
+])
+
+7. Publisher avec moyenne des scores, trié par moyenne décroissante :
+db.publications.aggregate([
+  { $unwind: "$scores" },
+  { $group: { _id: "$publisher", moyenne_score: { $avg: "$scores.score" } } },
+  { $sort: { moyenne_score: -1 } }
+])
+
+8. Somme des scores par publication :
+db.publications.aggregate([
+  { $unwind: "$scores" },
+  { $group: { _id: "$title", somme_scores: { $sum: "$scores.score" } } }
+])
+
+9. Ajout du champ "category" (insensible à la casse) :
+db.publications.updateMany(
+  { title: { $regex: /data base|NoSql/i } },
+  { $set: { category: "Computing Science" } }
+)
+
+10. Accélérer la recherche sur title :
+db.publications.createIndex({ title: 1 })
+
+================================================================================
+
+EXERCICE 2 : VALIDATION ET SCHÉMA (5 POINTS)
+
+1. Utilité de la validation :
+Elle permet de définir des contraintes de structure et de type de données directement au niveau du serveur. Cela évite d'insérer des documents incohérents dans une base qui est par nature flexible (schemaless).
+
+2. Schéma de validation (jsonSchema) :
+
+var schemaFilm = {
+  bsonType: "object",
+  required: ["titre", "annee", "pays", "realisateur", "acteurs"],
+  properties: {
+    titre: { bsonType: "string" },
+    annee: { bsonType: "int" },
+    genre: { enum: ["Drame", "Comédie", "Action", "Guerre", "Science-Fiction"] },
+    pays: { enum: ["USA", "FR", "IT"] },
+    realisateur: {
+      bsonType: "object",
+      required: ["nom", "prenom"],
+      properties: {
+        nom: { bsonType: "string" },
+        prenom: { bsonType: "string" },
+        date_naissance: { bsonType: "string" }
+      }
+    },
+    acteurs: {
+      bsonType: "array",
+      minItems: 2,
+      maxItems: 6,
+      items: {
+        bsonType: "object",
+        required: ["nom", "prenom", "role"],
+        properties: {
+          nom: { bsonType: "string" },
+          prenom: { bsonType: "string" },
+          role: { bsonType: "string" },
+          date_naissance: { bsonType: "string" }
+        }
+      }
+    }
+  }
+}
+
+3. Commande de création :
+db.createCollection("films", {
+  validator: { $jsonSchema: schemaFilm }
+})

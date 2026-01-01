@@ -1,0 +1,84 @@
+DEVOIR SURVEILLÉ 2024–2025
+================================================================================
+Documents autorisés
+
+EXERCICE 1 : 15 POINTS
+Soit une collection "publications" qui contient des informations telles que :
+- type : publication (livre, magazine, journal, article...)
+- title : le titre de l'ouvrage
+- year : l'année d'apparition
+- publisher : le nom de l'éditeur
+- authors : liste des auteurs de la publication
+- scores : une publication peut avoir plusieurs éditions ou versions améliorées de la même publication avec des scores d'évaluation pour chaque édition.
+
+Exemple de format d'un document :
+{
+    "type": "Livre",
+    "title": "Modern Database Systems: NoSQL, Interoperability, and Beyond.",
+    "year": 1995,
+    "publisher": "ACM Press and Addison-Wesley",
+    "authors": ["Allen Backer", "Thomas Fiji"],
+    "scores": [
+        {"edition": 2021, "score": 4},
+        {"edition": 2023, "score": 4.5},
+        {"edition": 2024, "score": 5}
+    ],
+    "source": "DBLP"
+}
+
+Consignes :
+Dans cet exercice, pour les questions 1 à 8, il est fortement demandé d'utiliser des agrégations.
+Bareme :
+- Avec aggregate : 1.5 points par question.
+- Avec find : 1 point par question.
+
+================================================================================
+
+COMMANDES À PRODUIRE :
+
+1. Liste de toutes les informations de tous les documents de type "Journal" qui ont comme source "Wiley".
+2. Liste des titres et les types des publications de type livre depuis 2012.
+3. Liste des titres et le nom de tous les auteurs des publications de l'auteur "Fabrice Cappel".
+4. Liste des titres et de l'auteur principal des publications dont l'auteur principal est "Steve Jobs".
+5. Liste de toutes les sources sans répétition.
+6. Liste le titre de toutes les publications qui ont eu dans l'édition l'année 2023 un score de 3, classée par ordre croissant.
+7. Commande pour afficher le nom des publisher avec la moyenne de score des publications, classées par ordre décroissant.
+8. Commande pour calculer pour chaque publication la somme des scores obtenus à chaque édition.
+9. Commande pour ajouter un champ "category": "Computing Science" à toutes les publications dont le titre contient le mot "data base" ou "NoSql" quel que soit la casse.
+10. Commande pour accélérer la recherche sur le champ title.
+
+================================================================================
+
+EXERCICE 2 : 5 POINTS
+
+Création d'une collection représentant des descriptions de films avec un schéma de validation.
+
+Exemple de document :
+{
+    "title": "Taxi driver",
+    "année": 1976,
+    "genre": "drama",
+    "resume": "Vétéran de la Guerre du Vietnam, Travis Bickle est chauffeur de taxi dans la ville de New York. La violence quotidienne l'affecte peu à peu.",
+    "paye": "USA",
+    "realisateur": {
+        "nom": "Sconcesse",
+        "prenom": "Martin",
+        "date_naissance": "1962"
+    },
+    "acteurs": [
+        { "nom": "Josie", "prenom": "Foster", "role": "Iris" },
+        { "nom": "Robert", "prenom": "De Niro", "role": "Travis Bickle" }
+    ]
+}
+
+Conditions d'insertion :
+- Champs obligatoires : titre, année, pays, realisateur, et acteurs.
+- Pays exclusifs : "USA", "FR", "IT".
+- Genres autorisés : "Drame", "Comédie", "Action", "Guerre", "Science-Fiction".
+- Nombre d'acteurs : entre 2 et 6.
+- Champs obligatoires acteurs : nom, prenom, role.
+
+Questions :
+1. Expliquer l'utilité de la validation de données dans le contexte NoSQL.
+2. Donner le schéma de validation (jsonSchema) tenant compte des contraintes.
+3. Donner la commande de création de la collection avec ce schéma.
