@@ -1,0 +1,17 @@
+PIÈGES ET CONSEILS DE RÉDUCTION
+================================================================================
+
+PIÈGES À ÉVITER
+1. Aggregate vs Find : Dans un aggregate, le filtrage se fait avec $match { ... }, pas directement dans les parenthèses.
+2. Les Dates : Toujours utiliser ISODate("2024-01-01") pour comparer des dates, sinon MongoDB les traite comme des chaînes.
+3. _id dans aggregate : N'oubliez jamais que $group demande obligatoirement un "_id". Si on ne veut pas grouper, on met "_id: null".
+4. Case Sensitive : Les recherches par défaut sont sensibles à la casse. Utilisez /.../i pour être tranquille.
+
+CONSEILS POUR LES POINTS DE RÉDACTION
+- Indentation : Même en format texte, gardez des blocs de code indentés pour être lisible.
+- Commentaires explicatifs : Ajoutez "// Filtrage", "// Calcul", "// Tri" dans vos agrégations.
+- Index : Mentionnez toujours .createIndex() si on vous demande "comment accélérer" une requête.
+
+RÉFLEXE $LOOKUP
+Si vous voyez deux collections dans l'énoncé, préparez-vous mentalement à faire un $lookup. C'est l'exercice qui rapporte le plus de points.
+================================================================================

@@ -1,0 +1,27 @@
+THÉORIE ESSENTIELLE (CIBLE EXAMEN)
+================================================================================
+
+CONCEPT DE BASE
+- Scalabilité Horizontale : Gérer la charge en ajoutant des serveurs (Sharding/Réplication).
+- Schéma Dynamique (Schema-less) : Pas de structure fixe imposée ; flexibilité totale.
+- Capped Collection : Collection à taille fixe (premier entré, premier sorti).
+
+BASES DE DONNÉES SYSTÈME
+- admin : Gère la sécurité (utilisateurs et rôles).
+- local : Données spécifiques à l'instance (ex: oplog). Non répliquée.
+
+RÉPLICATION (HIGH AVAILABILITY)
+- Réplication Asynchrone : Les secondaires lisent l'oplog du primaire.
+- Élection : Si le primaire tombe, un nouveau est élu automatiquement.
+- Arbitre : Ne stocke pas de données, sert uniquement à voter pour l'élection.
+- Cas de reboot : Un ancien primaire revient toujours comme "Secondaire".
+
+MAINTENANCE ET OUTILS
+- mongodump / mongorestore : Format binaire BSON (Fidèle, rapide, garde les index).
+- mongoexport / mongoimport : Format texte JSON/CSV (Lisible, échange facile).
+- Authentication : Nécessite la création d'un userAdmin dans "admin" puis restart avec --auth.
+
+FONCTIONS SPÉCIALES
+- explain("executionStats") : Analyse les performances (Scan vs Index).
+- $unwind : Casse un tableau pour traiter chaque élément comme un document unique.
+================================================================================

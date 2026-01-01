@@ -1,0 +1,30 @@
+COMPARAISON SQL VS NOSQL (MONGODB)
+================================================================================
+
+TERMINOLOGIE ÉQUIVALENTE
+SQL (Relationnel)      | NoSQL (MongoDB)
+-----------------------|-----------------------
+Base de données        | Base de données
+Table                  | Collection
+Ligne (Row)            | Document (BSON/JSON)
+Colonne                | Champ (Field)
+Jointure (JOIN)        | Agrégation ($lookup)
+Clé Primaire           | _id (ObjectId)
+
+CONCEPT DE DONNÉES
+- SQL : Schéma rigide (Table prédéfinie). Relations par clés étrangères.
+- MongoDB : Schéma flexible (Document polymorphe). Données souvent imbriquées.
+
+AVANTAGES MONGODB (FRÉQUENT EN EXAM)
+1. Scalabilité Horizontale : Facilité de répartition sur plusieurs serveurs.
+2. Vitesse de développement : Pas besoin de "migrations" de schéma complexes.
+3. Performance : Données imbriquées = Moins de jointures coûteuses.
+4. Haute Disponibilité : Replica Sets intégrés nativement.
+
+QUAND CHOISIR QUOI ?
+- SQL : Transations complexes (ACID strict), données très structurées et fixes.
+- MongoDB : Gros volumes, données variées, besoin de vitesse et de montée en charge.
+
+ÉCHELLE DE PRIX (REDACTION)
+Mentionner que MongoDB est optimisé pour le Big Data et les applications temps réel modernes (Web/Mobile).
+================================================================================

@@ -1,0 +1,27 @@
+OPTIMISATION ET INDICES (DÉTAILLÉ)
+================================================================================
+
+POURQUOI INDEXER ?
+Sans index, MongoDB fait un COLLSCAN (parcourt TOUS les documents).
+Avec index, il fait un IXSCAN (recherche ciblée, comme l'index d'un livre).
+
+TYPES D'INDICES À CONNAITRE
+1. Index Simple : db.coll.createIndex({ age: 1 })
+2. Index Composé : db.coll.createIndex({ nom: 1, age: -1 }) -> Utile pour trier sur nom ET filtrer sur age.
+3. Index Texte : db.coll.createIndex({ resume: "text" }) -> Pour recherche de mots-clés ($text).
+4. Index Géo-spatial : db.coll.createIndex({ "address.coord": "2dsphere" }) -> Pour les calculs de distance (ex: resto à proximité).
+
+L'OUTIL EXPLAIN() - PARAMÈTRES RÉCURRENTS
+db.coll.find(...).explain("executionStats")
+- executionTimeMillis : Plus c'est proche de 0, meilleur c'est.
+- totalDocsExamined : Si égal au nombre de résultats, l'index est parfait. Si égal au total de la collection, l'index est absent.
+- stage : COLLSCAN (Mauvais) vs IXSCAN (Bon).
+
+CONSEILS D'INDEXATION
+- Indexez les champs présents dans les clauses $match et sort().
+- Ne pas indexer tous les champs : cela ralentit les écritures (insert/update).
+- L'ordre des champs dans un index composé est important (Egalité d'abord, puis Plage, puis Tri).
+
+LIMITE ET TRI (PERFORMANCE)
+Toujours mettre le .limit() après un .sort(). MongoDB est capable d'optimiser le tri s'il sait qu'il n'a besoin que des 10 premiers.
+================================================================================

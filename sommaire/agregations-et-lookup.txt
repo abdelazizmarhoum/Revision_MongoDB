@@ -1,0 +1,31 @@
+AGRÉGATIONS ET JOINTURES (COEUR DU DS)
+================================================================================
+
+LE PIPELINE STANDARD
+1. $match : Filtrer les documents le plus tôt possible.
+2. $unwind : "Déplier" un tableau avant un calcul.
+3. $group : Regrouper et calculer (sum, avg, count).
+4. $sort : Trier les résultats consolidés.
+5. $project : Nettoyer l'affichage (renommer ou masquer _id).
+
+JOINTURES ($lookup)
+Structure type pour lier Collection A vers Collection B :
+{
+  $lookup: {
+    from: "Collection_B",
+    localField: "champ_A",
+    foreignField: "champ_B",
+    as: "alias_resultat"
+  }
+}
+Note : Toujours suivi d'un $unwind sur "alias_resultat" si vous voulez un objet simple.
+
+CALCULS FRÉQUENTS
+- Compter : { $group: { _id: "$categorie", total: { $sum: 1 } } }
+- Moyenne : { $group: { _id: "$produit", moy: { $avg: "$prix" } } }
+- Somme : { $group: { _id: "$auteur", nb_livres: { $sum: "$quantite" } } }
+- Taille d'un tableau : { $project: { nb_elements: { $size: "$mon_tableau" } } }
+
+EXEMPLE TYPE : LIVREUR LE PLUS NOTÉ
+$match (satisfaction 5) -> $group (compter par livreur) -> $sort (-1) -> $limit (1) -> $lookup (trouver son nom).
+================================================================================

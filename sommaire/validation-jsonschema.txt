@@ -1,0 +1,38 @@
+MODÈLE DE VALIDATION JSONSCHEMA
+================================================================================
+
+STRUCTURE À APPRENDRE PAR COEUR
+var monSchema = {
+  bsonType: "object",
+  required: ["champ1", "champ2"], // Champs obligatoires
+  properties: {
+    champ1: { bsonType: "string" },
+    champ2: { bsonType: "int", minimum: 18 },  // Contrainte numérique
+    genre:  { enum: ["Horreur", "Action"] },   // Liste de choix précis
+    scores: {
+      bsonType: "array",
+      minItems: 2,                             // Taille min du tableau
+      items: { bsonType: "double" }            // Type des éléments du tableau
+    },
+    adresse: {
+      bsonType: "object",                      // Sous-document (objet imbriqué)
+      required: ["ville"],
+      properties: { ville: { bsonType: "string" } }
+    }
+  }
+}
+
+COMMANDE DE CRÉATION
+db.createCollection("NomCollection", {
+  validator: { $jsonSchema: monSchema }
+})
+
+TYPES BSON À CONNAITRE
+- "string" : chaînes de caractères.
+- "int" : nombres entiers.
+- "double" : nombres à virgule.
+- "bool" : vrai/faux.
+- "date" : dates JS.
+- "array" : listes.
+- "object" : documents imbriqués.
+================================================================================

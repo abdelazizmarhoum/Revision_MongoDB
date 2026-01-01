@@ -1,0 +1,28 @@
+REQUÊTES ET OPÉRATEURS (PATRONS FRÉQUENTS)
+================================================================================
+
+FILTRAGE CLASSIQUE
+- Comparaison : $gt (>), $gte (>=), $lt (<), $lte (<=).
+- Logique : $and (ET), $or (OU), $nor (NI...NI).
+- Appartenance : $in (est dans la liste), $nin (n'est pas dans).
+
+REGEX (TRÈS FRÉQUENT)
+- Contient un mot : { titre: /SQL/ }
+- Contient (insensible casse) : { titre: /sql/i }
+- Commence par : { titre: /^Introduction/ }
+- OU logique en Regex : { titre: /Java|Python/i }
+
+MANIPULATION DE TABLEAUX
+- Contient un élément : { authors: "Steve Jobs" }
+- Position précise : { "authors.0": "Steve Jobs" } (Premier auteur)
+- Correspondance complexe : $elemMatch (quand plusieurs critères sur un élément).
+
+MISES À JOUR (UPDATE)
+- Modifier un champ : { $set: { "status": "actif" } }
+- Incrémenter : { $inc: { "age": 1 } }
+- Ajouter au tableau : { $push: { "tags": "new" } }
+- Sans doublon : { $addToSet: { "tags": "new" } }
+
+SUPPRESSION (DELETE)
+- Rupture de stock OU vieux : db.coll.deleteMany({ $or: [{ stock: 0 }, { annee: { $lt: 1950 } }] })
+================================================================================
