@@ -1,0 +1,131 @@
+CHAPITRE 13 – MONGODB : LA GESTION DES DONNÉES GÉOSPATIALES
+================================================================================
+
+DÉFINITION DES DONNÉES GÉOSPATIALES
+- Données géospatiales : informations associées à des coordonnées géographiques (latitude, longitude, altitude).
+- Permettent de représenter, analyser et comprendre l’espace géographique.
+
+Exemples concrets :
+- Position d’un restaurant sur Google Maps.
+- Trajets GPS d’un véhicule.
+- Zones à risque (inondation, séisme).
+- Parcelles agricoles.
+- Pays et frontières sur une carte.
+
+Utilisations :
+- Trouver les points proches d’un lieu.
+- Vérifier si un point est dans une zone.
+- Calculer des distances.
+
+================================================================================
+
+FORMATS GÉOSPATIAUX DANS MONGODB (GEOJSON)
+Point :
+{
+  "type": "Point",
+  "coordinates": [longitude, latitude]
+}
+
+Important : l’ordre est toujours [longitude, latitude].
+
+Autres types GeoJSON mentionnés :
+- LineString
+- Polygon
+- MultiPoint
+- MultiPolygon
+
+================================================================================
+
+CRÉATION D’UNE COLLECTION GÉOSPATIALE
+Exemple d’insertion :
+
+db.restaurants.insertMany([
+  {
+    name: "Restaurant Marina Juice",
+    city: "Casablanca",
+    location: {
+      type: "Point",
+      coordinates: [-6.8416, 34.0209]
+    }
+  }
+])
+
+================================================================================
+
+INDEX GÉOSPATIAL OBLIGATOIRE : 2dsphere
+Pour activer les requêtes géospatiales, un index 2dsphere est obligatoire.
+
+db.restaurants.createIndex({ location: "2dsphere" })
+
+Remarque : Sans cet index, les requêtes géospatiales échoueront.
+
+================================================================================
+
+REQUÊTES GÉOSPATIALES PRINCIPALES
+
+1. $near – Trouver les lieux proches
+
+db.restaurants.find({
+  location: {
+    $near: {
+      $geometry: {
+        type: "Point",
+        coordinates: [-6.83, 34.02]
+      },
+      $maxDistance: 5000
+    }
+  }
+})
+
+Note : $maxDistance est exprimé en mètres.
+
+2. $geoWithin – Recherche dans un rayon (cercle)
+
+db.restaurants.find({
+  location: {
+    $geoWithin: {
+      $centerSphere: [[-6.83, 34.02], 5 / 6378.1]
+    }
+  }
+})
+
+Note : 6378.1 = rayon de la Terre en km.
+
+3. $geoWithin – Recherche dans un polygone
+
+db.restaurants.find({
+  location: {
+    $geoWithin: {
+      $geometry: {
+        type: "Polygon",
+        coordinates: [
+          [-7.0, 33.9],
+          [-6.7, 33.9],
+          [-6.7, 34.1],
+          [-7.0, 34.1],
+          [-7.0, 33.9]
+        ]
+      }
+    }
+  }
+})
+
+================================================================================
+
+UTILISATION AVEC L’AGRÉGATION : $geoNear
+
+Note : Doit être le premier stage du pipeline.
+
+db.restaurants.aggregate([
+  {
+    $geoNear: {
+      near: {
+        type: "Point",
+        coordinates: [-6.83, 34.02]
+      },
+      distanceField: "distance",
+      maxDistance: 10000,
+      spherical: true
+    }
+  }
+])
